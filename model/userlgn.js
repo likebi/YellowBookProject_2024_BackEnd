@@ -26,5 +26,19 @@ module.exports ={
         }catch(error){
             throw new Error('SQL ERROR');
         }
+    },
+
+    async update_sesionkey_lgntime(session_key, openid){
+        const now =moment();
+        const formatted_lgntime = now.format('YYYY-MM-DD HH:mm:ss')
+        try{
+            let result1 = await DB.query2("UPDATE userinfo set session_key=? , lgntime =? where openid =? ", [
+                session_key,
+                formatted_lgntime,
+                openid
+            ])
+        }catch(error){
+            throw new Error('SQL ERROR')
+        }
     }
 }
