@@ -1,44 +1,49 @@
 const DB = require('../db/dbs');
-const moment = require('moment')
+const moment = require('moment');
 
-module.exports ={
+module.exports = {
 
-    
-    async add(uid, openid, session_key, nickName){
+    async add(uid, openid, session_key, nickName) {
         const now = moment();
         const formatted = now.format('YYYY-MM-DD HH:mm:ss');
-        try{let res = await DB.query2("INSERT INTO userinfo (uid, openid, session_key, nickName, lgntime) VALUES  (?, ?, ?, ?, ?)", [
-            uid,
-            openid,
-            session_key,
-            nickName,
-            formatted,
-        ])
-    }catch(error){
-        throw new Error('SQL ERROR')
-    }
-    },
-
-    async find(openid) {
         try {
-            let result = await DB.query2("SELECT uid FROM userinfo WHERE openid=?", [openid]);
-            return result.length > 0 ? result[0] : [];
-        }catch(error){
+            let res = await DB.query2("INSERT INTO userinfo (uid, openid, session_key, nickName, lgntime) VALUES (?, ?, ?, ?, ?)", [
+                uid,
+                openid,
+                session_key,
+                nickName,
+                formatted,
+            ]);
+        } catch (error) {
+            console.error('Error in add method:', error);
             throw new Error('SQL ERROR');
         }
     },
 
-    async update_sesionkey_lgntime(session_key, openid){
-        const now =moment();
-        const formatted_lgntime = now.format('YYYY-MM-DD HH:mm:ss')
-        try{
-            let result1 = await DB.query2("UPDATE userinfo set session_key=? , lgntime =? where openid =? ", [
+    async find(openid) {
+        try {
+            console.log('Executing find with openid:', openid);
+            let result = await DB.query2("SELECT uid FROM userinfo WHERE openid=?", [openid]);
+            console.log('Query result:', result);
+            return result.length > 0 ? result[0] : [];
+        } catch (error) {
+            console.error('Error in find method:', error);
+            throw new Error('SQL ERROR');
+        }
+    },
+
+    async update_sesionkey_lgntime(session_key, openid) {
+        const now = moment();
+        const formatted_lgntime = now.format('YYYY-MM-DD HH:mm:ss');
+        try {
+            let result1 = await DB.query2("UPDATE userinfo set session_key=?, lgntime=? where openid=?", [
                 session_key,
                 formatted_lgntime,
                 openid
-            ])
-        }catch(error){
-            throw new Error('SQL ERROR')
+            ]);
+        } catch (error) {
+            console.error('Error in update_sesionkey_lgntime method:', error);
+            throw new Error('SQL ERROR');
         }
     }
-}
+};

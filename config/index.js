@@ -6,9 +6,9 @@ module.exports = {
     },
 
     db: {
-        host: 'localhost',
-        user: 'root',
-        password: 'zijun2468',
+        host: '192.168.157.29',
+        user: 'user',
+        password: '1234',
         database: 'yellowbook',
         charset: 'utf8mb4',
     }
