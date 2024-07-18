@@ -12,7 +12,7 @@ module.exports ={
     }catch(error){
         throw new Error('SQL ERROR')
     }
-},
+    },
 
     async find(openid) {
         try {
@@ -20,6 +20,15 @@ module.exports ={
             return result.length > 0 ? result[0] : [];
         }catch(error){
             throw new Error('SQL ERROR');
+        }
+    },
+
+    async update(uid, session_key) {
+        try{
+            let response =  await DB.query2("UPDATE userinfo SET session_key=? where uid=?",[session_key,uid]);
+        }
+        catch(error){
+            throw new Error('SQL ERROR')
         }
     }
 }
