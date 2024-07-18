@@ -5,7 +5,7 @@ const mysql = require('mysql');
 const pool = mysql.createPool({
     host: dbConfig.host,
     user: dbConfig.user,
-    password: dbConfig.database,
+    password: dbConfig.password,
     database: dbConfig.database,
     charset: dbConfig.charset,
     acquireTimeout: 15000, // 连接超时时间

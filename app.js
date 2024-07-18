@@ -28,7 +28,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(expressJWT({
   secret: jwtConfig.jwtSecretKey
 }).unless({
-  path: ['/login']  
+  path: ['/login', '/userlgn']  
 }))
   
 app.use('/', indexRouter);
