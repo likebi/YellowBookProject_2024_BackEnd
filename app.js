@@ -10,7 +10,7 @@ var usersRouter = require('./routes/users');
 const expressJWT= require('express-jwt')
 const jwtConfig = require('../group-backend/config/index').jwt;
 
-const axios = require('axios')
+const axios = require('axios');
 
 var app = express();
 

@@ -62,7 +62,6 @@ router.get('/userlgn', async (req, res, next) => {
   try {
     let openid = req.body.openid;  // 从查询参数中获取 openid
     let response1 = await UserLgnModel.find(openid);
-    console.log('执行的结果', response1);
     if (response1.length === 0) {
       res.send({
         code: 404,
@@ -72,7 +71,7 @@ router.get('/userlgn', async (req, res, next) => {
       router.post('/userlgn', async (req, res, next) => {
         console.log('/userlgn请求', req.body);
         try {
-          let response2 = await UserLgnModel.add(req.body.uid, openid, session_key, req.body.nickName);
+          let response2 = await UserLgnModel.add(req.body.uid, openid, session_key, req.body.nickName, req.body.lgntime);
           res.send({
             code: 200,
             msg: 'ok',
