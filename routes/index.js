@@ -79,7 +79,9 @@ router.post('/getSessionAndUid', async (req, res, next) => {
     res.send({
       code: 200,
       msg: 'ok',
-      data: uid
+      data: {
+        uid : uid
+      }
     });
   });
 });
