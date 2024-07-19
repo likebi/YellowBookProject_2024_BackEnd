@@ -22,15 +22,15 @@ module.exports = {
 
     async find(openid) {
         try {
-            console.log('Executing find with openid:', openid);
-            let result = await DB.query2("SELECT uid FROM userinfo WHERE openid=?", [openid]);
-            console.log('Query result:', result);
-            return result.length > 0 ? result[0] : [];
+          console.log('Executing find with openid:', openid);
+          let result = await DB.query2("SELECT uid FROM userinfo WHERE openid=?", [openid]);
+          console.log('Query result:', result);
+          return result.length > 0 ? result[0] : [];
         } catch (error) {
-            console.error('Error in find method:', error);
-            throw new Error('SQL ERROR');
+          console.error('Error in find method:', error);
+          throw new Error('SQL ERROR');
         }
-    },
+      },
 
     async update_sesionkey_lgntime(session_key, openid) {
         const now = moment();

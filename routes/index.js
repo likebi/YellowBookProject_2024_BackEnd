@@ -1,9 +1,10 @@
-const { default: axios } = require('axios');
-var express = require('express');
-var router = express.Router();
+const express = require('express');
+const router = express.Router();
+const axios = require('axios');
 const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 const UserLgnModel = require('../model/userlgn');
+
 let openid = '';
 let session_key = '';
 
@@ -17,7 +18,6 @@ router.get('/', function(req, res, next) {
 
 // /login
 router.get('/login', async (req, res, next) => {
-  console.log(req.query);
   let appid = 'wx00cbc407a94c975d';
   let secret = 'f993cc04bb61bf51db60e1be5248d7eb';
   let js_code = req.query.code;
@@ -27,7 +27,7 @@ router.get('/login', async (req, res, next) => {
 
   try {
     const response = await axios.get('https://api.weixin.qq.com/sns/jscode2session?' + queryString);
-    console.log('请求腾讯API成功', response.data);
+    console.log('腾讯API请求成功', response.data)
     const userInfo = response.data;
     session_key = userInfo.session_key;
     openid = userInfo.openid;
@@ -36,7 +36,6 @@ router.get('/login', async (req, res, next) => {
       algorithm: jwtConfig.algorithmns[0]
     });
 
-    // 保存 token 并返回响应
     res.send({
       code: 200,
       msg: 'ok',
@@ -44,13 +43,6 @@ router.get('/login', async (req, res, next) => {
         token: `Bearer ${token}`
       }
     });
-
-    let response1 = await UserLgnModel.find(openid);
-    if (response1.length === 0) {
-      await add_user(); // 调用添加用户函数
-    } else {
-      await update_user_sessionkey_lgntime(); // 调用更新用户信息函数
-    }
   } catch (error) {
     console.error('Error:', error);
     res.send({
@@ -60,10 +52,46 @@ router.get('/login', async (req, res, next) => {
   }
 });
 
+router.post('/getSessionAndUid', async (req, res, next) => {
+  const token = req.headers.authorization;
+
+  if (!token) {
+    return res.status(401).send({ code: 401, msg: 'No token provided' });
+  }
+
+  jwt.verify(token.split(' ')[1], jwtConfig.jwtSecretKey, async (err, decoded) => {
+    if (err) {
+      return res.status(401).send({ code: 401, msg: 'Failed to authenticate token' });
+    }
+
+    openid = decoded.openid;
+    session_key = decoded.session_key;
+
+    let response1 = await UserLgnModel.find(openid);
+    let uid;
+    if (response1.length === 0) {
+      uid = await add_user();
+    } else {
+      uid = response1.uid;
+      await update_user_sessionkey_lgntime();
+    }
+
+    res.send({
+      code: 200,
+      msg: 'ok',
+      data: {
+        uid: uid
+      }
+    });
+  });
+});
+
 async function add_user() {
   try {
     let response2 = await UserLgnModel.add(null, openid, session_key, null);
-    console.log('User added successfully:', response2);
+    console.log('User added successfully');
+    let finduid = await UserLgnModel.find(openid)
+    return finduid;
   } catch (error) {
     console.error('Error adding user:', error);
   }
@@ -79,3 +107,4 @@ async function update_user_sessionkey_lgntime() {
 }
 
 module.exports = router;
+
