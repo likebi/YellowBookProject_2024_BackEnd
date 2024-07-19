@@ -45,5 +45,15 @@ module.exports = {
             console.error('Error in update_sesionkey_lgntime method:', error);
             throw new Error('SQL ERROR');
         }
+    },
+
+    async updateNickname(uid, nickname) {
+        try {
+          let result = await DB.query2("UPDATE userinfo SET nickName=? WHERE uid=?", [nickname, uid]);
+          console.log('Nickname updated successfully:', result);
+        } catch (error) {
+          console.error('Error in updateNickname method:', error);
+          throw new Error('SQL ERROR');
+        }
     }
 };

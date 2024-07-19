@@ -79,11 +79,27 @@ router.post('/getSessionAndUid', async (req, res, next) => {
     res.send({
       code: 200,
       msg: 'ok',
-      data: {
-        uid: uid
-      }
+      data: uid
     });
   });
+});
+
+router.post('/saveNickname', async (req, res, next) => {
+  const { nickname, Uid } = req.body;
+
+  try {
+    await UserLgnModel.updateNickname(Uid, nickname);
+    res.send({
+      code: 200,
+      msg: 'Nickname saved successfully'
+    });
+  } catch (error) {
+    console.error('Error saving nickname:', error);
+    res.send({
+      code: 100,
+      msg: 'Failed to save nickname'
+    });
+  }
 });
 
 async function add_user() {
@@ -100,9 +116,9 @@ async function add_user() {
 async function update_user_sessionkey_lgntime() {
   try {
     let response3 = await UserLgnModel.update_sesionkey_lgntime(session_key, openid);
-    console.log('User session_key and lgntime updated successfully:', response3);
+    console.log('User session_key, lgntime updated successfully:', response3);
   } catch (error) {
-    console.error('Error updating user session_key and lgntime:', error);
+    console.error('Error updating user session_key, nickName and lgntime:', error);
   }
 }
 
