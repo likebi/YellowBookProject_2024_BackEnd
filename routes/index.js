@@ -52,6 +52,7 @@ router.get('/login', async (req, res, next) => {
   }
 });
 
+// 获取用户session和uid
 router.post('/getSessionAndUid', async (req, res, next) => {
   const token = req.headers.authorization;
 
@@ -69,18 +70,28 @@ router.post('/getSessionAndUid', async (req, res, next) => {
 
     let response1 = await UserLgnModel.find(openid);
     let uid;
+    let nickName;
     if (response1.length === 0) {
       uid = await add_user();
+      // After adding the user, re-fetch the user information to get the nickName
+      const userInfo = await UserLgnModel.find(openid);
+      uid = userInfo.uid;
+      nickName = await UserLgnModel.findnickName(openid);
     } else {
       uid = response1.uid;
+      nickName = await UserLgnModel.findnickName(openid);
       await update_user_sessionkey_lgntime();
     }
+
+    console.log('Returning uid:', uid);
+    console.log('Returning nickName:', nickName);
 
     res.send({
       code: 200,
       msg: 'ok',
       data: {
-        uid : uid
+        uid: uid, // Ensure uid is a string or number type
+        nickName: nickName // Ensure nickName is not undefined
       }
     });
   });
@@ -88,7 +99,6 @@ router.post('/getSessionAndUid', async (req, res, next) => {
 
 router.post('/saveNickname', async (req, res, next) => {
   const { nickname, Uid } = req.body;
-
   try {
     await UserLgnModel.updateNickname(Uid, nickname);
     res.send({
@@ -106,10 +116,10 @@ router.post('/saveNickname', async (req, res, next) => {
 
 async function add_user() {
   try {
-    let response2 = await UserLgnModel.add(null, openid, session_key, null);
+    await UserLgnModel.add(null, openid, session_key);
     console.log('User added successfully');
-    let finduid = await UserLgnModel.find(openid)
-    return finduid;
+    let userInfo = await UserLgnModel.find(openid); // Query user info again after adding
+    return userInfo;
   } catch (error) {
     console.error('Error adding user:', error);
   }
@@ -120,7 +130,7 @@ async function update_user_sessionkey_lgntime() {
     let response3 = await UserLgnModel.update_sesionkey_lgntime(session_key, openid);
     console.log('User session_key, lgntime updated successfully:', response3);
   } catch (error) {
-    console.error('Error updating user session_key, nickName and lgntime:', error);
+    console.error('Error updating user session_key and lgntime:', error);
   }
 }
 

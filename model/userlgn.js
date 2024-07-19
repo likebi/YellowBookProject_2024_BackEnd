@@ -3,7 +3,8 @@ const moment = require('moment');
 
 module.exports = {
 
-    async add(uid, openid, session_key, nickName) {
+    async add(uid, openid, session_key) {
+        const nickName = 'Wechat_User'
         const now = moment();
         const formatted = now.format('YYYY-MM-DD HH:mm:ss');
         try {
@@ -31,6 +32,19 @@ module.exports = {
           throw new Error('SQL ERROR');
         }
       },
+
+      async findnickName(openid) {
+        try {
+          console.log('Executing find with openid:', openid);
+          let result = await DB.query2("SELECT nickName FROM userinfo WHERE openid=?", [openid]);
+          console.log('Query result:', result);
+          return result.length > 0 ? result[0].nickName : 'Wechat_User'; // 确保返回值不是undefined
+        } catch (error) {
+          console.error('Error in findnickName method:', error);
+          throw new Error('SQL ERROR');
+        }
+      },
+    
 
     async update_sesionkey_lgntime(session_key, openid) {
         const now = moment();
