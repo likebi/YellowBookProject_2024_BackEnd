@@ -6,6 +6,7 @@ var logger = require('morgan');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
+var postRouter = require("./routes/post")
 
 const expressJWT= require('express-jwt')
 const jwtConfig = require('../group-backend/config/index').jwt;
@@ -28,11 +29,12 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(expressJWT({
   secret: jwtConfig.jwtSecretKey
 }).unless({
-  path: ['/login', '/userlgn', '/saveNickname']  
+  path: ['/login', '/userlgn', '/saveNickname', '/userpost']  
 }))
   
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
+app.use('/', postRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
