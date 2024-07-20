@@ -17,13 +17,17 @@ router.post('/userpost', async (req, res, next) => {
     }
 
     let uid = await UserLgnModel.find(decoded.openid);
-    let image_url = req.body.image_url;
+    let images = req.body.images;
     let title = req.body.title;
     let location = req.body.location;
     let tag = req.body.tag;
     let content = req.body.content;
+
+    const image_url_str = images.join(',');
+
+
     try {
-      await UserLgnModel.insertPost(null, uid.uid, image_url, title, location, tag, content); // 确保传递的是 uid.uid
+      await UserLgnModel.insertPost(null, uid.uid, image_url_str, title, location, tag, content); // 确保传递的是 uid.uid
       console.log('Post added successfully');
       res.send({ code: 200, msg: 'Post added successfully' });
     } catch (error) {
@@ -35,5 +39,6 @@ router.post('/userpost', async (req, res, next) => {
 });
 
 module.exports = router;
+
 
 
