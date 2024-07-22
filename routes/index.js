@@ -4,17 +4,123 @@ const axios = require('axios');
 const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 const UserLgnModel = require('../model/userlgn');
+const Items = require('../model/items');
+const Notes = require('../model/notes');
+const contentPages = require('../model/contentPage');
+
 
 let openid = '';
 let session_key = '';
 
-/* GET home page. */
-router.get('/', function(req, res, next) {
-  res.send({
-    code: 200,
-    msg: 'ok'
-  });
+
+//主页面 "为您推荐"
+router.get('/items', async (req, res) => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
+
+    // 从数据库获取数据
+    const items = await Items.getItems();
+
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: items
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).send({
+      code: 500,
+      msg: '服务器内部错误'
+    });
+  }
 });
+
+
+//内容页面
+
+router.get('/contentPage/:id', async (req, res) => {
+  const id = req.params.id;
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
+
+    // 从数据库获取数据
+    const contentData = await contentPages.getItemById(id);
+
+    if (!contentData) {
+      return res.status(404).send({
+        code: 404,
+        msg: 'Not Found'
+      });
+    }
+
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: contentData
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).send({
+      code: 500,
+      msg: '服务器内部错误'
+    });
+  }
+});
+
+
+
+
+//"我的” 页面   笔记
+router.get('/notes', async (req, res) => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
+
+    // 从数据库获取数据
+    const items = await Notes.getItems();
+
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: items
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).send({
+      code: 500,
+      msg: '服务器内部错误'
+    });
+  }
+});
+
+
+
 
 // /login
 router.get('/login', async (req, res, next) => {
@@ -51,6 +157,8 @@ router.get('/login', async (req, res, next) => {
     });
   }
 });
+
+
 
 // 获取用户session和uid
 router.post('/getSessionAndUid', async (req, res, next) => {
@@ -132,6 +240,21 @@ async function update_user_sessionkey_lgntime() {
   } catch (error) {
     console.error('Error updating user session_key and lgntime:', error);
   }
+}
+
+
+/* 中间件验证授权令牌 */
+function authenticateToken(req, res, next) {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (token == null) return res.sendStatus(401);
+
+  jwt.verify(token, jwtConfig.jwtSecretKey, (err, user) => {
+    if (err) return res.sendStatus(403);
+    req.user = user;
+    next();
+  });
 }
 
 

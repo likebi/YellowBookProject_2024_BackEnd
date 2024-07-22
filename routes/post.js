@@ -29,10 +29,16 @@ router.post('/userpost', async (req, res, next) => {
     try {
       await UserLgnModel.insertPost(null, uid.uid, image_url_str, title, location, tag, content); // 确保传递的是 uid.uid
       console.log('Post added successfully');
-      res.send({ code: 200, msg: 'Post added successfully' });
+      res.send({
+        code: 200,
+        msg: 'Post added successfully'
+      });
     } catch (error) {
       console.error('Error adding post:', error);
-      res.status(500).send({ code: 500, msg: 'Error adding post' });
+      res.status(500).send({
+        code: 500,
+        msg: 'Error adding post'
+      });
     }
 
   });
