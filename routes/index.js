@@ -14,135 +14,6 @@ const locationModel = require('../model/location');
 let openid = '';
 let session_key = '';
 
-
-//主页面 "为您推荐"
-router.get('/items', async (req, res) => {
-  const authHeader = req.headers['authorization'];
-  if (!authHeader) {
-    return res.status(401).send({
-      code: 401,
-      msg: 'No authorization token was found'
-    });
-  }
-
-  const token = authHeader.split(' ')[1];
-  try {
-    jwt.verify(token, jwtConfig.jwtSecretKey);
-
-    // 从数据库获取数据
-    const items = await Items.getItems();
-
-    res.send({
-      code: 200,
-      msg: '获取成功',
-      data: items
-    });
-  } catch (error) {
-    console.error('Error:', error);
-    res.status(500).send({
-      code: 500,
-      msg: '服务器内部错误'
-    });
-  }
-});
-
-
-//内容页面
-
-router.get('/contentPage/:id', async (req, res) => {
-  const id = req.params.id;
-  const authHeader = req.headers['authorization'];
-  if (!authHeader) {
-    return res.status(401).send({
-      code: 401,
-      msg: 'No authorization token was found'
-    });
-  }
-
-  const token = authHeader.split(' ')[1];
-  try {
-    jwt.verify(token, jwtConfig.jwtSecretKey);
-
-    // 从数据库获取数据
-    const contentData = await contentPages.getItemById(id);
-
-    if (!contentData) {
-      return res.status(404).send({
-        code: 404,
-        msg: 'Not Found'
-      });
-    }
-
-    res.send({
-      code: 200,
-      msg: '获取成功',
-      data: contentData
-    });
-  } catch (error) {
-    console.error('Error:', error);
-    res.status(500).send({
-      code: 500,
-      msg: '服务器内部错误'
-    });
-  }
-});
-
-
-
-
-//"我的” 页面   笔记
-router.get('/notes', async (req, res) => {
-  const authHeader = req.headers['authorization'];
-  if (!authHeader) {
-    return res.status(401).send({
-      code: 401,
-      msg: 'No authorization token was found'
-    });
-  }
-
-  const token = authHeader.split(' ')[1];
-  try {
-    jwt.verify(token, jwtConfig.jwtSecretKey);
-
-    // 从数据库获取数据
-    const items = await Notes.getItems();
-
-    res.send({
-      code: 200,
-      msg: '获取成功',
-      data: items
-    });
-  } catch (error) {
-    console.error('Error:', error);
-    res.status(500).send({
-      code: 500,
-      msg: '服务器内部错误'
-    });
-  }
-});
-
-
-
-//位置搜索页面
-router.get('/locations', async (req, res, next) => {
-  try {
-      const locations = await locationModel.getlocations();
-      res.send({
-          code: 200,
-          msg: 'ok',
-          data: locations
-      });
-  } catch (error) {
-      console.error('Error fetching locations:', error);
-      res.status(500).send({
-          code: 500,
-          msg: 'Failed to fetch locations'
-      });
-  }
-});
-
-
-
 // /login
 router.get('/login', async (req, res, next) => {
   let appid = 'wx00cbc407a94c975d';
@@ -178,8 +49,6 @@ router.get('/login', async (req, res, next) => {
     });
   }
 });
-
-
 
 // 获取用户session和uid
 router.post('/getSessionAndUid', async (req, res, next) => {
@@ -237,7 +106,6 @@ router.post('/saveUserInfo', async (req, res, next) => {
   const { nickname, Uid, userImage } = req.body;
   console.log('Received data:', { nickname, Uid, userImage });
   
-
   try {
     if (nickname) {
       await UserLgnModel.updateNickname(Uid, nickname);
@@ -269,6 +137,125 @@ router.post('/saveUserInfo', async (req, res, next) => {
       code: 100,
       msg: 'Failed to save nickname'
     });
+  }
+});
+
+//主页面 "为您推荐"
+router.get('/items', async (req, res) => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
+
+    // 从数据库获取数据
+    const items = await Items.getItems();
+
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: items
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).send({
+      code: 500,
+      msg: '服务器内部错误'
+    });
+  }
+});
+
+//内容页面
+router.get('/contentPage/:id', async (req, res) => {
+  const id = req.params.id;
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
+
+    // 从数据库获取数据
+    const contentData = await contentPages.getItemById(id);
+
+    if (!contentData) {
+      return res.status(404).send({
+        code: 404,
+        msg: 'Not Found'
+      });
+    }
+
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: contentData
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).send({
+      code: 500,
+      msg: '服务器内部错误'
+    });
+  }
+});
+
+//"我的” 页面   笔记
+router.get('/notes', async (req, res) => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
+
+    // 从数据库获取数据
+    const items = await Notes.getItems();
+
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: items
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).send({
+      code: 500,
+      msg: '服务器内部错误'
+    });
+  }
+});
+
+//位置搜索页面
+router.get('/locations', async (req, res, next) => {
+  try {
+      const locations = await locationModel.getlocations();
+      res.send({
+          code: 200,
+          msg: 'ok',
+          data: locations
+      });
+  } catch (error) {
+      console.error('Error fetching locations:', error);
+      res.status(500).send({
+          code: 500,
+          msg: 'Failed to fetch locations'
+      });
   }
 });
 
