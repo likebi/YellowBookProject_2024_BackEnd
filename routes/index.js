@@ -9,6 +9,7 @@ const path = require('path');
 const Items = require('../model/items');
 const Notes = require('../model/notes');
 const contentPages = require('../model/contentPage');
+const itemfilter = require('../model/itemfilter');
 const locationModel = require('../model/location');
 
 let openid = '';
