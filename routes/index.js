@@ -7,7 +7,7 @@ const UserLgnModel = require('../model/userlgn');
 const Items = require('../model/items');
 const Notes = require('../model/notes');
 const contentPages = require('../model/contentPage');
-
+const locationModel = require('../model/location');
 
 let openid = '';
 let session_key = '';
@@ -119,6 +119,25 @@ router.get('/notes', async (req, res) => {
   }
 });
 
+
+
+//位置搜索页面
+router.get('/locations', async (req, res, next) => {
+  try {
+      const locations = await locationModel.getlocations();
+      res.send({
+          code: 200,
+          msg: 'ok',
+          data: locations
+      });
+  } catch (error) {
+      console.error('Error fetching locations:', error);
+      res.status(500).send({
+          code: 500,
+          msg: 'Failed to fetch locations'
+      });
+  }
+});
 
 
 

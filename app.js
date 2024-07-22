@@ -1,3 +1,5 @@
+//app.js
+
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
@@ -13,6 +15,8 @@ const expressJWT = require('express-jwt')
 const jwtConfig = require('../group-backend/config/index').jwt;
 
 const axios = require('axios');
+
+const locationsRouter = require('./routes/location'); // 修改为你的路径
 
 
 var app = express();
@@ -37,6 +41,8 @@ app.use(expressJWT({
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/post', postRouter);
+//获取location_na
+app.use('/locations', locationsRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
@@ -57,5 +63,10 @@ app.use(function (err, req, res, next) {
     msg: err.message
   })
 });
+
+
+
+
+
 
 module.exports = app;
