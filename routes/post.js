@@ -3,6 +3,7 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 const UserLgnModel = require('../model/userlgn');
+let uid = ''
 
 router.post('/userpost', async (req, res, next) => {
   const token = req.headers.authorization;
@@ -16,7 +17,7 @@ router.post('/userpost', async (req, res, next) => {
       return res.status(401).send({ code: 401, msg: 'Failed to authenticate token' });
     }
 
-    let uid = await UserLgnModel.find(decoded.openid);
+    uid = await UserLgnModel.find(decoded.openid);
     let images = req.body.images;
     let title = req.body.title;
     let location = req.body.location;
@@ -24,7 +25,6 @@ router.post('/userpost', async (req, res, next) => {
     let content = req.body.content;
 
     const image_url_str = images.join(',');
-
 
     try {
       await UserLgnModel.insertPost(null, uid.uid, image_url_str, title, location, tag, content); // 确保传递的是 uid.uid
@@ -43,7 +43,7 @@ router.post('/userpost', async (req, res, next) => {
 
   });
 });
-
+  
 module.exports = router;
 
 
