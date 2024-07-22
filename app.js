@@ -1,3 +1,5 @@
+//app.js
+
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
@@ -8,10 +10,14 @@ var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var postRouter = require("./routes/post")
 
-const expressJWT= require('express-jwt')
+
+const expressJWT = require('express-jwt')
 const jwtConfig = require('../group-backend/config/index').jwt;
 
 const axios = require('axios');
+
+const locationsRouter = require('./routes/location'); // 修改为你的路径
+
 
 var app = express();
 
@@ -29,20 +35,22 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(expressJWT({
   secret: jwtConfig.jwtSecretKey
 }).unless({
-  path: ['/login', '/userlgn', '/saveNickname', '/userpost']  
+  path: ['/login', '/userlgn', '/saveNickname', 'user']
 }))
-  
+
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
-app.use('/', postRouter);
+app.use('/post', postRouter);
+//获取location_na
+app.use('/locations', locationsRouter);
 
 // catch 404 and forward to error handler
-app.use(function(req, res, next) {
+app.use(function (req, res, next) {
   next(createError(404));
 });
 
 // error handler
-app.use(function(err, req, res, next) {
+app.use(function (err, req, res, next) {
   // set locals, only providing error in development
   // res.locals.message = err.message;
   // res.locals.error = req.app.get('env') === 'development' ? err : {};
@@ -52,8 +60,13 @@ app.use(function(err, req, res, next) {
   // res.render('error');
   res.send({
     code: err.status || 500,
-    msg: err.message 
+    msg: err.message
   })
 });
+
+
+
+
+
 
 module.exports = app;
