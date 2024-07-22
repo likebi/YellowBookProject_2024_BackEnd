@@ -7,6 +7,7 @@ const UserLgnModel = require('../model/userlgn');
 const Items = require('../model/items');
 const Notes = require('../model/notes');
 const contentPages = require('../model/contentPage');
+const itemfilter = require('../model/itemfilter');
 
 
 let openid = '';
@@ -21,6 +22,7 @@ router.get('/items', async (req, res) => {
       code: 401,
       msg: 'No authorization token was found'
     });
+    
   }
 
   const token = authHeader.split(' ')[1];
@@ -42,6 +44,7 @@ router.get('/items', async (req, res) => {
       msg: '服务器内部错误'
     });
   }
+  
 });
 
 
@@ -85,7 +88,39 @@ router.get('/contentPage/:id', async (req, res) => {
   }
 });
 
+//分类页面
+router.get('/itemfilter', async (req, res) => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
+    
+  }
 
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
+
+    // 从数据库获取数据
+    const tags = req.query.tags ? decodeURIComponent(req.query.tags).split(',') : [];
+    const items = await itemfilter.getItemsByTags(tags);
+
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: items
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).send({
+      code: 500,
+      msg: '服务器内部错误'
+    });
+  }
+  
+});
 
 
 //"我的” 页面   笔记
@@ -118,9 +153,6 @@ router.get('/notes', async (req, res) => {
     });
   }
 });
-
-
-
 
 // /login
 router.get('/login', async (req, res, next) => {
