@@ -4,6 +4,8 @@ const axios = require('axios');
 const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 const UserLgnModel = require('../model/userlgn');
+const fs = require('fs');
+const path = require('path');
 
 let openid = '';
 let session_key = '';
@@ -71,39 +73,68 @@ router.post('/getSessionAndUid', async (req, res, next) => {
     let response1 = await UserLgnModel.find(openid);
     let uid;
     let nickName;
+    let userImage;
     if (response1.length === 0) {
-      uid = await add_user();
+      add_user();
       // After adding the user, re-fetch the user information to get the nickName
       const userInfo = await UserLgnModel.find(openid);
       uid = userInfo.uid;
       nickName = await UserLgnModel.findnickName(openid);
+      userImage = await UserLgnModel.findUserAvatar(uid);
+      UserLgnModel.updateUserAvatar(userImage, uid);
+      
     } else {
       uid = response1.uid;
       nickName = await UserLgnModel.findnickName(openid);
+      userImage = await UserLgnModel.findUserAvatar(uid);
       await update_user_sessionkey_lgntime();
     }
 
     console.log('Returning uid:', uid);
     console.log('Returning nickName:', nickName);
+    console.log('Returning UserAvatar:', userImage);
 
     res.send({
       code: 200,
       msg: 'ok',
       data: {
         uid: uid, // Ensure uid is a string or number type
-        nickName: nickName // Ensure nickName is not undefined
+        nickName: nickName, // Ensure nickName is not undefined
+        userImage: userImage
       }
     });
   });
 });
 
-router.post('/saveNickname', async (req, res, next) => {
-  const { nickname, Uid } = req.body;
+router.post('/saveUserInfo', async (req, res, next) => {
+  const { nickname, Uid, userImage } = req.body;
+  console.log('Received data:', { nickname, Uid, userImage });
+  
+
   try {
-    await UserLgnModel.updateNickname(Uid, nickname);
+    if (nickname) {
+      await UserLgnModel.updateNickname(Uid, nickname);
+    }
+
+    if (userImage) {
+      // Base64 data processing
+      const base64Data = userImage.replace(/^data:image\/\w+;base64,/, '');
+      const buffer = Buffer.from(base64Data, 'base64');
+      const fileName = `${Uid}_avatar.png`;
+      const filePath = path.join(__dirname, '../public/uploads', fileName);
+      const fileUrl = `http://localhost:3000/uploads/${fileName}`;
+
+      // Save the image file
+      fs.writeFileSync(filePath, buffer);
+
+      // Update the database with the URL path
+      let res1 = await UserLgnModel.updateUserAvatar(fileUrl, Uid);
+      console.log('UserAvatar result:', res1);
+    }
+
     res.send({
       code: 200,
-      msg: 'Nickname saved successfully'
+      msg: 'Nickname and UserAvatar saved successfully'
     });
   } catch (error) {
     console.error('Error saving nickname:', error);
@@ -133,6 +164,5 @@ async function update_user_sessionkey_lgntime() {
     console.error('Error updating user session_key and lgntime:', error);
   }
 }
-
 
 module.exports = router;
