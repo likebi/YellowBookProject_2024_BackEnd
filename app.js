@@ -16,7 +16,10 @@ const jwtConfig = require('../group-backend/config/index').jwt;
 
 const axios = require('axios');
 
-const locationsRouter = require('./routes/location'); // 修改为你的路径
+const locationsRouter = require('./routes/location'); 
+
+const searchRouter = require('./routes/search');
+
 
 
 var app = express();
@@ -44,6 +47,8 @@ app.use('/post', postRouter);
 //获取location_na
 app.use('/locations', locationsRouter);
 
+//搜索页面
+app.use('/api', searchRouter);
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
   next(createError(404));
