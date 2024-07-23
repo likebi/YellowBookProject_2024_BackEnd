@@ -1,5 +1,3 @@
-//app.js
-
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
@@ -35,7 +33,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(expressJWT({
   secret: jwtConfig.jwtSecretKey
 }).unless({
-  path: ['/login', '/userlgn', '/saveNickname', 'user']
+  path: ['/login', '/userlgn', '/saveNickname']
 }))
 
 app.use('/', indexRouter);
@@ -63,10 +61,5 @@ app.use(function (err, req, res, next) {
     msg: err.message
   })
 });
-
-
-
-
-
 
 module.exports = app;
