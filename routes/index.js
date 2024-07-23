@@ -7,10 +7,87 @@ const UserLgnModel = require('../model/userlgn');
 const Items = require('../model/items');
 const Notes = require('../model/notes');
 const contentPages = require('../model/contentPage');
+const userComment = require('../model/comment');
+const comments = require('../model/comment');
 
 
 let openid = '';
 let session_key = '';
+
+router.get('/getcomments/:id', async (req, res) => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
+    console.log('Token verified successfully'); // 新增调试信息
+    console.log('Received request for comments with ID:', req.params.id); // 新增调试信息
+    const id = req.params.id;
+
+    // 从数据库获取数据
+    let comments;
+    try {
+      comments = await userComment.getComment(id);
+      console.log('Comments fetched from database:', comments); // 新增调试信息
+    } catch (dbError) {
+      console.error('Error fetching comments from database:', dbError);
+      return res.status(500).send({
+        code: 500,
+        msg: '服务器内部错误'
+      });
+    }
+
+    res.setHeader('Cache-Control', 'no-cache');
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: comments
+    });
+  } catch (jwtError) {
+    console.error('JWT verification failed:', jwtError);
+    res.status(401).send({
+      code: 401,
+      msg: 'Invalid token'
+    });
+  }
+});
+
+
+
+// 评论
+router.post('/comments', async (req, res, next) => {
+  const { postId, userId, comment } = req.body;
+  console.log('Received POST /comments with data:', { postId, userId, comment }); // 打印接收到的数据
+
+  try {
+    // 获取用户信息
+    const user = await comments.find(userId);
+    console.log('User object:', user);
+
+    // 调用 addpost 方法并传递用户信息
+    await comments.addpost({
+      postId,
+      userId,
+      comment,
+      userImage: user.avatar, // 从 getUserById 返回的数据
+      userName: user.userName // 从 getUserById 返回的数据
+    });
+
+    res.json({ code: 200, msg: 'Comment added successfully' });
+  } catch (error) {
+    console.error('Error adding comment:', error);
+    res.status(500).json({ code: 500, msg: 'Error adding comment' });
+  }
+});
+
+
+
 
 
 //主页面 "为您推荐"
@@ -47,7 +124,7 @@ router.get('/items', async (req, res) => {
 
 //内容页面
 
-router.get('/contentPage/:id', async (req, res) => {
+router.get(`/contentPage/:id`, async (req, res) => {
   const id = req.params.id;
   const authHeader = req.headers['authorization'];
   if (!authHeader) {
@@ -88,36 +165,36 @@ router.get('/contentPage/:id', async (req, res) => {
 
 
 
-//"我的” 页面   笔记
-router.get('/notes', async (req, res) => {
-  const authHeader = req.headers['authorization'];
-  if (!authHeader) {
-    return res.status(401).send({
-      code: 401,
-      msg: 'No authorization token was found'
-    });
-  }
+// //"我的” 页面   笔记
+// router.get('/notes', async (req, res) => {
+//   const authHeader = req.headers['authorization'];
+//   if (!authHeader) {
+//     return res.status(401).send({
+//       code: 401,
+//       msg: 'No authorization token was found'
+//     });
+//   }
 
-  const token = authHeader.split(' ')[1];
-  try {
-    jwt.verify(token, jwtConfig.jwtSecretKey);
+//   const token = authHeader.split(' ')[1];
+//   try {
+//     jwt.verify(token, jwtConfig.jwtSecretKey);
 
-    // 从数据库获取数据
-    const items = await Notes.getItems();
+//     // 从数据库获取数据
+//     const items = await Notes.getItems();
 
-    res.send({
-      code: 200,
-      msg: '获取成功',
-      data: items
-    });
-  } catch (error) {
-    console.error('Error:', error);
-    res.status(500).send({
-      code: 500,
-      msg: '服务器内部错误'
-    });
-  }
-});
+//     res.send({
+//       code: 200,
+//       msg: '获取成功',
+//       data: items
+//     });
+//   } catch (error) {
+//     console.error('Error:', error);
+//     res.status(500).send({
+//       code: 500,
+//       msg: '服务器内部错误'
+//     });
+//   }
+// });
 
 
 
@@ -240,21 +317,6 @@ async function update_user_sessionkey_lgntime() {
   } catch (error) {
     console.error('Error updating user session_key and lgntime:', error);
   }
-}
-
-
-/* 中间件验证授权令牌 */
-function authenticateToken(req, res, next) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-
-  if (token == null) return res.sendStatus(401);
-
-  jwt.verify(token, jwtConfig.jwtSecretKey, (err, user) => {
-    if (err) return res.sendStatus(403);
-    req.user = user;
-    next();
-  });
 }
 
 

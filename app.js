@@ -3,10 +3,14 @@ var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
-
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var postRouter = require("./routes/post")
+var notesRouter = require("./routes/notes")
+var firstPages = require("./routes/firstPage")
+var comments = require("./routes/comment")
+var contentPage = require("./routes/contentPage")
+
 
 
 const expressJWT = require('express-jwt')
@@ -37,6 +41,12 @@ app.use(expressJWT({
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/post', postRouter);
+app.use('/notes', notesRouter)
+app.use('/comment', comments)
+app.use('/firstPages', firstPages)
+app.use('/contentPage', contentPage)
+
+
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
