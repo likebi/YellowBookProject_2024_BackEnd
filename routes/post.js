@@ -1,8 +1,11 @@
+//routes/post
+
 const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 const UserLgnModel = require('../model/userlgn');
+const addPostModel =require('../model/addpost')
 let uid = ''
 
 router.post('/userpost', async (req, res, next) => {
@@ -27,7 +30,7 @@ router.post('/userpost', async (req, res, next) => {
     const image_url_str = images.join(',');
 
     try {
-      await UserLgnModel.insertPost(null, uid.uid, image_url_str, title, location, tag, content); // 确保传递的是 uid.uid
+      await addPostModel.insertPost(null, uid.uid, image_url_str, title, location, tag, content); // 确保传递的是 uid.uid
       console.log('Post added successfully');
       res.send({
         code: 200,
@@ -45,6 +48,3 @@ router.post('/userpost', async (req, res, next) => {
 });
   
 module.exports = router;
-
-
-

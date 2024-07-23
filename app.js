@@ -18,6 +18,11 @@ const jwtConfig = require('../group-backend/config/index').jwt;
 
 const axios = require('axios');
 
+const locationsRouter = require('./routes/location');
+
+const searchRouter = require('./routes/search');
+
+
 
 var app = express();
 
@@ -35,7 +40,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(expressJWT({
   secret: jwtConfig.jwtSecretKey
 }).unless({
-  path: ['/login', '/userlgn', '/saveNickname', 'user']
+  path: ['/login', '/userlgn', '/saveNickname']
 }))
 
 app.use('/', indexRouter);
@@ -48,6 +53,8 @@ app.use('/contentPage', contentPage)
 
 
 
+//搜索页面
+app.use('/api', searchRouter);
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
   next(createError(404));

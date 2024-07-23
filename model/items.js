@@ -18,5 +18,5 @@ module.exports = {
             console.error('Error in getItems method:', error);
             throw new Error('SQL ERROR');
         }
-    }
+    },
 };
