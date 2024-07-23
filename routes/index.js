@@ -9,11 +9,89 @@ const path = require('path');
 const Items = require('../model/items');
 const Notes = require('../model/notes');
 const contentPages = require('../model/contentPage');
+const userComment = require('../model/comment');
+const comments = require('../model/comment');
 const itemfilter = require('../model/itemfilter');
 const locationModel = require('../model/location');
+const suggest = require('../model/suggestion');
 
 let openid = '';
 let session_key = '';
+
+router.get('/getcomments/:id', async (req, res) => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
+    console.log('Token verified successfully'); // 新增调试信息
+    console.log('Received request for comments with ID:', req.params.id); // 新增调试信息
+    const id = req.params.id;
+
+    // 从数据库获取数据
+    let comments;
+    try {
+      comments = await userComment.getComment(id);
+      console.log('Comments fetched from database:', comments); // 新增调试信息
+    } catch (dbError) {
+      console.error('Error fetching comments from database:', dbError);
+      return res.status(500).send({
+        code: 500,
+        msg: '服务器内部错误'
+      });
+    }
+
+    res.setHeader('Cache-Control', 'no-cache');
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: comments
+    });
+  } catch (jwtError) {
+    console.error('JWT verification failed:', jwtError);
+    res.status(401).send({
+      code: 401,
+      msg: 'Invalid token'
+    });
+  }
+});
+
+
+
+// 评论
+router.post('/comments', async (req, res, next) => {
+  const { postId, userId, comment } = req.body;
+  console.log('Received POST /comments with data:', { postId, userId, comment }); // 打印接收到的数据
+
+  try {
+    // 获取用户信息
+    const user = await comments.find(userId);
+    console.log('User object:', user);
+
+    // 调用 addpost 方法并传递用户信息
+    await comments.addpost({
+      postId,
+      userId,
+      comment,
+      userImage: user.avatar, // 从 getUserById 返回的数据
+      userName: user.userName // 从 getUserById 返回的数据
+    });
+
+    res.json({ code: 200, msg: 'Comment added successfully' });
+  } catch (error) {
+    console.error('Error adding comment:', error);
+    res.status(500).json({ code: 500, msg: 'Error adding comment' });
+  }
+});
+
+
+
 
 // /login
 router.get('/login', async (req, res, next) => {
@@ -79,7 +157,7 @@ router.post('/getSessionAndUid', async (req, res, next) => {
       nickName = await UserLgnModel.findnickName(openid);
       userImage = await UserLgnModel.findUserAvatar(uid);
       UserLgnModel.updateUserAvatar(userImage, uid);
-      
+
     } else {
       uid = response1.uid;
       nickName = await UserLgnModel.findnickName(openid);
@@ -106,7 +184,7 @@ router.post('/getSessionAndUid', async (req, res, next) => {
 router.post('/saveUserInfo', async (req, res, next) => {
   const { nickname, Uid, userImage } = req.body;
   console.log('Received data:', { nickname, Uid, userImage });
-  
+
   try {
     if (nickname) {
       await UserLgnModel.updateNickname(Uid, nickname);
@@ -172,7 +250,42 @@ router.get('/items', async (req, res) => {
   }
 });
 
+//分类页面
+router.get('/itemfilter', async (req, res) => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
+
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
+
+    // 从数据库获取数据
+    const tags = req.query.tags ? decodeURIComponent(req.query.tags).split(',') : [];
+    const items = await itemfilter.getItemsByTags(tags);
+
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: items
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).send({
+      code: 500,
+      msg: '服务器内部错误'
+    });
+  }
+
+});
+
 //内容页面
+
 router.get('/contentPage/:id', async (req, res) => {
   const id = req.params.id;
   const authHeader = req.headers['authorization'];
@@ -211,52 +324,52 @@ router.get('/contentPage/:id', async (req, res) => {
   }
 });
 
-//"我的” 页面   笔记
-router.get('/notes', async (req, res) => {
-  const authHeader = req.headers['authorization'];
-  if (!authHeader) {
-    return res.status(401).send({
-      code: 401,
-      msg: 'No authorization token was found'
-    });
-  }
+// //"我的” 页面   笔记
+// router.get('/notes', async (req, res) => {
+//   const authHeader = req.headers['authorization'];
+//   if (!authHeader) {
+//     return res.status(401).send({
+//       code: 401,
+//       msg: 'No authorization token was found'
+//     });
+//   }
 
-  const token = authHeader.split(' ')[1];
-  try {
-    jwt.verify(token, jwtConfig.jwtSecretKey);
+//   const token = authHeader.split(' ')[1];
+//   try {
+//     jwt.verify(token, jwtConfig.jwtSecretKey);
 
-    // 从数据库获取数据
-    const items = await Notes.getItems();
+//     // 从数据库获取数据
+//     const items = await Notes.getItems();
 
-    res.send({
-      code: 200,
-      msg: '获取成功',
-      data: items
-    });
-  } catch (error) {
-    console.error('Error:', error);
-    res.status(500).send({
-      code: 500,
-      msg: '服务器内部错误'
-    });
-  }
-});
+//     res.send({
+//       code: 200,
+//       msg: '获取成功',
+//       data: items
+//     });
+//   } catch (error) {
+//     console.error('Error:', error);
+//     res.status(500).send({
+//       code: 500,
+//       msg: '服务器内部错误'
+//     });
+//   }
+// });
 
 //位置搜索页面
 router.get('/locations', async (req, res, next) => {
   try {
-      const locations = await locationModel.getlocations();
-      res.send({
-          code: 200,
-          msg: 'ok',
-          data: locations
-      });
+    const locations = await locationModel.getlocations();
+    res.send({
+      code: 200,
+      msg: 'ok',
+      data: locations
+    });
   } catch (error) {
-      console.error('Error fetching locations:', error);
-      res.status(500).send({
-          code: 500,
-          msg: 'Failed to fetch locations'
-      });
+    console.error('Error fetching locations:', error);
+    res.status(500).send({
+      code: 500,
+      msg: 'Failed to fetch locations'
+    });
   }
 });
 
@@ -280,19 +393,35 @@ async function update_user_sessionkey_lgntime() {
   }
 }
 
-
-/* 中间件验证授权令牌 */
-function authenticateToken(req, res, next) {
+//获取推荐
+router.get('/suggestion', async (req, res) => {
   const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  if (!authHeader) {
+    return res.status(401).send({
+      code: 401,
+      msg: 'No authorization token was found'
+    });
 
-  if (token == null) return res.sendStatus(401);
+  }
+  const token = authHeader.split(' ')[1];
+  try {
+    jwt.verify(token, jwtConfig.jwtSecretKey);
 
-  jwt.verify(token, jwtConfig.jwtSecretKey, (err, user) => {
-    if (err) return res.sendStatus(403);
-    req.user = user;
-    next();
-  });
-}
+    // 从数据库获取数据
+    const items = await suggest.suggest();
+    res.send({
+      code: 200,
+      msg: '获取成功',
+      data: items
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).send({
+      code: 500,
+      msg: '服务器内部错误'
+    });
+  }
+
+});
 
 module.exports = router;

@@ -3,11 +3,25 @@ var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
-
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var postRouter = require('./routes/post');
-var locationsRouter = require('./routes/location');
+var locationsRouter = require('./routes/location');var notesRouter = require("./routes/notes")
+var firstPages = require("./routes/firstPage")
+var comments = require("./routes/comment")
+var contentPage = require("./routes/contentPage")
+
+
+
+const expressJWT = require('express-jwt')
+const jwtConfig = require('../group-backend/config/index').jwt;
+
+const axios = require('axios');
+
+const locationsRouter = require('./routes/location');
+
+const searchRouter = require('./routes/search');
+
 
 const expressJWT = require('express-jwt');
 const jwtConfig = require('./config/index').jwt;
@@ -35,6 +49,15 @@ app.use(expressJWT({
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/post', postRouter);
+app.use('/notes', notesRouter)
+app.use('/comment', comments)
+app.use('/firstPages', firstPages)
+app.use('/contentPage', contentPage)
+
+
+
+//搜索页面
+app.use('/api', searchRouter);
 app.use('/locations', locationsRouter);
 
 // catch 404 and forward to error handler
