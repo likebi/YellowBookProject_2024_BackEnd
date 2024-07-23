@@ -62,8 +62,6 @@ router.get('/getcomments/:id', async (req, res) => {
   }
 });
 
-
-
 // 评论
 router.post('/comments', async (req, res, next) => {
   const { postId, userId, comment } = req.body;
@@ -89,9 +87,6 @@ router.post('/comments', async (req, res, next) => {
     res.status(500).json({ code: 500, msg: 'Error adding comment' });
   }
 });
-
-
-
 
 // /login
 router.get('/login', async (req, res, next) => {
@@ -324,36 +319,39 @@ router.get('/contentPage/:id', async (req, res) => {
   }
 });
 
-// //"我的” 页面   笔记
-// router.get('/notes', async (req, res) => {
-//   const authHeader = req.headers['authorization'];
-//   if (!authHeader) {
-//     return res.status(401).send({
-//       code: 401,
-//       msg: 'No authorization token was found'
-//     });
-//   }
+//"我的” 页面   笔记
+router.get('/notes', async (req, res) => {
+  const token = req.headers.authorization;
 
-//   const token = authHeader.split(' ')[1];
-//   try {
-//     jwt.verify(token, jwtConfig.jwtSecretKey);
+  if (!token) {
+    return res.status(401).send({ code: 401, msg: 'No token provided' });
+  }
 
-//     // 从数据库获取数据
-//     const items = await Notes.getItems();
+  jwt.verify(token.split(' ')[1], jwtConfig.jwtSecretKey, async (err, decoded) => {
+    if (err) {
+      return res.status(401).send({ code: 401, msg: 'Failed to authenticate token' });
+    }
 
-//     res.send({
-//       code: 200,
-//       msg: '获取成功',
-//       data: items
-//     });
-//   } catch (error) {
-//     console.error('Error:', error);
-//     res.status(500).send({
-//       code: 500,
-//       msg: '服务器内部错误'
-//     });
-//   }
-// });
+    openid = decoded.openid;
+
+    // 从数据库获取数据
+    let userid = await UserLgnModel.find(openid);
+    let uid = userid.uid;
+    const items = await Notes.getItems(uid);
+    try{res.send({
+      code: 200,
+      msg: '获取成功',
+      data: items
+    });
+  }catch (error) {
+      console.error('Error:', error);
+      res.status(500).send({
+        code: 500,
+        msg: '服务器内部错误'
+      });
+    }
+  }) 
+});
 
 //位置搜索页面
 router.get('/locations', async (req, res, next) => {
