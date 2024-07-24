@@ -12,6 +12,7 @@ const contentPages = require('../model/contentPage');
 const itemfilter = require('../model/itemfilter');
 const locationModel = require('../model/location');
 const suggest = require('../model/suggestion');
+const followModel = require('../model/follow');
 
 let openid = '';
 let session_key = '';
@@ -359,6 +360,92 @@ router.get('/suggestion', async (req, res) => {
     });
   }
   
+});
+
+// 添加或取消关注
+router.post('/follow', authenticateToken, async (req, res) => {
+  const user_id = req.query.user;
+  const follower_id  = req.query.follower;
+
+  // 检查是否尝试关注自己
+  if (user_id === follower_id) {
+    return res.status(400).send({
+      code: 400,
+      msg: 'You cannot follow yourself'
+    });
+  }
+
+  
+  try {
+    // 检查是否已经关注
+    const isFollowing = await followModel.checkFollow(user_id, follower_id);
+
+    if (isFollowing) {
+      // 已经关注，则取消关注
+      await followModel.removeFollow(user_id, follower_id);
+      return res.send({
+        code: 200,
+        msg: 'Unfollowed successfully'
+      });
+    } else {
+      // 未关注，则添加关注
+      await followModel.addFollow(user_id, follower_id);
+      return res.send({
+        code: 200,
+        msg: 'Followed successfully'
+      });
+    }
+  } catch (error) {
+    console.error('Error in Follow method:', error);
+    res.status(500).send({
+      code: 500,
+      msg: 'Server error: ' + error.message
+    });
+  }
+});
+
+// 获取关注列表和关注数
+router.get('/following', authenticateToken, async (req, res) => {
+  const user_id = req.query.user;
+
+  try {
+    const following = await followModel.getFollowing(user_id);
+    const followingCount = following.length;
+    res.send({
+      code: 200,
+      msg: 'Success',
+      data: following,
+      followingCount: followingCount
+    });
+  } catch (error) {
+    console.error('Error in get following method:', error);
+    res.status(500).send({
+      code: 500,
+      msg: 'Server error: ' + error.message
+    });
+  }
+});
+
+// 获取粉丝列表和粉丝数
+router.get('/followers', authenticateToken, async (req, res) => {
+  const user_id = req.query.user;
+
+  try {
+    const followers = await followModel.getFollowers(user_id);
+    const followersCount = followers.length;
+    res.send({
+      code: 200,
+      msg: 'Success',
+      data: followers,
+      followersCount: followersCount
+    });
+  } catch (error) {
+    console.error('Error in get followers method:', error);
+    res.status(500).send({
+      code: 500,
+      msg: 'Server error: ' + error.message
+    });
+  }
 });
 
 module.exports = router;
