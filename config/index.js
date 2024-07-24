@@ -8,8 +8,8 @@ module.exports = {
     db: {
         host: 'localhost',
         user: 'root',
-        password: '123456',
-        database: 'yellowbook',
+        password: '1234',
+        database: 'test',
         charset: 'utf8mb4',
     }
 }
