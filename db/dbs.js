@@ -1,4 +1,4 @@
-let {db : dbConfig} = require('../config/index')
+let { db: dbConfig } = require('../config/index')
 
 const mysql = require('mysql');
 

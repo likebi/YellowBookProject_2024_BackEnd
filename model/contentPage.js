@@ -7,6 +7,7 @@ module.exports = {
 
             // 输出查询结果到控制台
             console.log('Database rows:', rows);
+            const rows = await DB.query2("SELECT post_id, image_url, image_url2, image_url3, image_url4, title, user_image, username, location, created_at, content FROM post WHERE post_id = ?", [id]);
 
             if (rows.length > 0) {
                 const item = rows[0];
@@ -30,6 +31,9 @@ module.exports = {
                     userId: item.user_id, // 添加 userId 字段
                     userImage: item.user_image,
                     image_url: item.image_url,
+                    image_url2: item.image_url2,
+                    image_url3: item.image_url3,
+                    image_url4: item.image_url4,
                     userName: item.username,
                     title_post: item.title,
                     text_post: item.content,
@@ -46,5 +50,6 @@ module.exports = {
             console.error('Error in getItemById method:', error);
             throw new Error('SQL ERROR');
         }
-    }
+    },
+
 };
