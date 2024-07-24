@@ -5,11 +5,10 @@ module.exports = {
     async getItems(page = 1, limit = 6) {
         const offset = (page - 1) * limit;
         try {
-            const rows = await DB.query2(`SELECT post_id, image_url, title, user_image, username 
-FROM post 
-ORDER BY RAND() 
-LIMIT ?, ?
-`, [offset, limit]);
+            const rows = await DB.query2(
+                `SELECT post_id, image_url, title, user_image, username FROM post LIMIT ?, ?`,
+                [offset, limit]
+            );
             return rows.map(item => ({
                 id: item.post_id,
                 itemImage: item.image_url,
