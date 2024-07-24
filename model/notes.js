@@ -6,7 +6,7 @@ module.exports = {
     async getItems(uid, nickName, userimage) {
         try {
             // 查询数据库
-            const rows = await DB.query2("SELECT post_id, image_url, title FROM post WHERE uid=? LIMIT 6", [uid]);
+            const rows = await DB.query2("SELECT post_id, image_url, title FROM post WHERE uid=? LIMIT 9", [uid]);
     
             // 处理查询结果
             return rows.map(item => ({
@@ -23,5 +23,5 @@ module.exports = {
             throw new Error('SQL ERROR');
         }
     }
-    
+
 };

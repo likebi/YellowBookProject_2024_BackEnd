@@ -10,13 +10,15 @@ var locationsRouter = require('./routes/location');
 var notesRouter = require("./routes/notes")
 var firstPages = require("./routes/firstPage")
 var comments = require("./routes/comment")
-var contentPage = require("./routes/contentPage")
+var contentPages = require("./routes/contentPage")
+
+
+
 const expressJWT = require('express-jwt')
 const jwtConfig = require('./config/index').jwt;
 const axios = require('axios');
 const searchRouter = require('./routes/search');
 var ContentUserPageRouter = require('./routes/ContentUserPage')
-
 
 var app = express();
 
@@ -44,7 +46,7 @@ app.use('/post', postRouter);
 app.use('/notes', notesRouter);
 app.use('/comment', comments);
 app.use('/firstPages', firstPages);
-app.use('/contentPage', contentPage);
+app.use('/contentPage', contentPages);
 app.use('/ContentUserPage', ContentUserPageRouter);
 
 

@@ -43,4 +43,39 @@ router.get(`/contentPage/:id`, async (req, res) => {
     }
 });
 
+router.post('/contentpage/like/:postId', async (req, res) => {
+    const authHeader = req.headers['authorization'];
+    if (!authHeader) {
+        return res.status(401).send({
+            code: 401,
+            msg: 'No authorization token was found'
+        });
+    }
+
+    const token = authHeader.split(' ')[1];
+    const postId = req.params.postId;
+    const { isLiked } = req.body;
+
+    try {
+        jwt.verify(token, jwtConfig.jwtSecretKey);
+
+        // 更新点赞状态
+        const result = await contentPages.likePost(postId, isLiked);
+
+        res.send({
+            code: 200,
+            msg: '点赞成功',
+            data: result,
+        });
+    } catch (error) {
+        console.error('Error:', error);
+        res.status(500).send({
+            code: 500,
+            msg: '服务器内部错误'
+        });
+    }
+});
+
+
+
 module.exports = router;

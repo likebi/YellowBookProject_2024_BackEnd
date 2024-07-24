@@ -37,8 +37,9 @@ module.exports = {
                     text_post: item.content,
                     content_date: item.created_at,
                     position_content: item.location,
-                    loveImage: "../../static/love.png",
-                    isLiked: false
+                    liked_count: item.liked_count,
+                    loveImage: item.isLiked ? "../../static/love2.png" : "../../static/love.png",
+                    isLiked: item.isLiked
                 };
             } else {
                 console.log('No items found with the given id.');
@@ -69,5 +70,29 @@ module.exports = {
         console.error('Error in getContentUserInfo method:', error);
         throw new Error('SQL ERROR');
     }
-}
+},
+    async likePost(postId, isLiked) {
+        try {
+            console.log('Updating like for post with ID:', postId);
+            const increment = isLiked ? 1 : -1;
+            console.log('isLiked:', increment);
+            await DB.query2('UPDATE post SET liked_count = COALESCE(liked_count, 0) + ? WHERE post_id = ?', [increment, postId]);
+            await DB.query2('UPDATE post SET isLiked = ? WHERE post_id = ?', [isLiked, postId]);
+
+
+            // 获取最新的点赞数
+            const result = await DB.query2('SELECT liked_count FROM post WHERE post_id = ?', [postId]);
+            if (result.length > 0) {
+                return { likeCount: result[0].liked_count };
+            } else {
+                throw new Error('Post not found');
+            }
+        } catch (error) {
+            console.error('Error in likePost method:', error);
+            throw new Error('SQL ERROR');
+        }
+    }
 };
+
+
+
