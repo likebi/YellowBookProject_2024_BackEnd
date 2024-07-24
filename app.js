@@ -10,7 +10,10 @@ var locationsRouter = require('./routes/location');
 var notesRouter = require("./routes/notes")
 var firstPages = require("./routes/firstPage")
 var comments = require("./routes/comment")
-var contentPage = require("./routes/contentPage")
+var contentPages = require("./routes/contentPage")
+
+
+
 const expressJWT = require('express-jwt')
 const jwtConfig = require('./config/index').jwt;
 const axios = require('axios');
@@ -30,10 +33,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // 自定义 Token验证 （中间件）
 app.use(expressJWT({
-    secret: jwtConfig.jwtSecretKey,
-    algorithms: ['HS256']
+  secret: jwtConfig.jwtSecretKey,
+  algorithms: ['HS256']
 }).unless({
-    path: ['/login', '/userlgn', '/saveNickname']
+  path: ['/login', '/userlgn', '/saveNickname']
 }));
 
 app.use('/', indexRouter);
@@ -42,7 +45,9 @@ app.use('/post', postRouter);
 app.use('/notes', notesRouter)
 app.use('/comment', comments)
 app.use('/firstPages', firstPages)
-app.use('/contentPage', contentPage)
+app.use('/contentPage', contentPages)
+
+
 
 //搜索页面
 app.use('/api', searchRouter);
@@ -50,15 +55,15 @@ app.use('/locations', locationsRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
-    next(createError(404));
+  next(createError(404));
 });
 
 // error handler
 app.use(function (err, req, res, next) {
-    res.send({
-        code: err.status || 500,
-        msg: err.message
-    });
+  res.send({
+    code: err.status || 500,
+    msg: err.message
+  });
 });
 
 module.exports = app;

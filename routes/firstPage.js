@@ -5,9 +5,7 @@ const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 const Items = require('../model/items');
 
-//主页面 "为您推荐"
 router.get('/items', async (req, res) => {
-
     const authHeader = req.headers['authorization'];
     if (!authHeader) {
         return res.status(401).send({
@@ -20,8 +18,11 @@ router.get('/items', async (req, res) => {
     try {
         jwt.verify(token, jwtConfig.jwtSecretKey);
 
+        // 获取分页参数
+        const page = parseInt(req.query.page, 10) || 1;
+
         // 从数据库获取数据
-        const items = await Items.getItems();
+        const items = await Items.getItems(page);
 
         res.send({
             code: 200,
@@ -36,5 +37,4 @@ router.get('/items', async (req, res) => {
         });
     }
 });
-
 module.exports = router;
