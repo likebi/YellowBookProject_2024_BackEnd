@@ -15,6 +15,7 @@ const expressJWT = require('express-jwt')
 const jwtConfig = require('./config/index').jwt;
 const axios = require('axios');
 const searchRouter = require('./routes/search');
+var ContentUserPageRouter = require('./routes/ContentUserPage')
 
 
 var app = express();
@@ -40,10 +41,11 @@ app.use(expressJWT({
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/post', postRouter);
-app.use('/notes', notesRouter)
-app.use('/comment', comments)
-app.use('/firstPages', firstPages)
-app.use('/contentPage', contentPage)
+app.use('/notes', notesRouter);
+app.use('/comment', comments);
+app.use('/firstPages', firstPages);
+app.use('/contentPage', contentPage);
+app.use('/ContentUserPage', ContentUserPageRouter);
 
 
 

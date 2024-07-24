@@ -1,13 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const axios = require('axios');
 const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 const contentPages = require('../model/contentPage');
 
-
-//内容页面
-
+// 内容页面
 router.get(`/contentPage/:id`, async (req, res) => {
     const id = req.params.id;
     const authHeader = req.headers['authorization'];

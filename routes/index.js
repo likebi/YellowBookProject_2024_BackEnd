@@ -337,7 +337,9 @@ router.get('/notes', async (req, res) => {
     // 从数据库获取数据
     let userid = await UserLgnModel.find(openid);
     let uid = userid.uid;
-    const items = await Notes.getItems(uid);
+    let nickName = await UserLgnModel.findnickName(openid);
+    const userimage = await UserLgnModel.findUserAvatar(uid);
+    const items = await Notes.getItems(uid, nickName, userimage);
     try{res.send({
       code: 200,
       msg: '获取成功',
