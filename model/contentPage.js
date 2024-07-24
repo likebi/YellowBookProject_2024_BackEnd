@@ -7,7 +7,6 @@ module.exports = {
 
             // 输出查询结果到控制台
             console.log('Database rows:', rows);
-            const rows = await DB.query2("SELECT post_id, image_url, image_url2, image_url3, image_url4, title, user_image, username, location, created_at, content FROM post WHERE post_id = ?", [id]);
 
             if (rows.length > 0) {
                 const item = rows[0];
