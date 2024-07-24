@@ -7,7 +7,7 @@ var logger = require('morgan');
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var postRouter = require("./routes/post")
-
+var contentUserPageRouter =require('./routes/content_userpage')
 
 const expressJWT = require('express-jwt')
 const jwtConfig = require('../group-backend/config/index').jwt;
@@ -42,6 +42,7 @@ app.use(expressJWT({
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/post', postRouter);
+app.use('/content_userpage', contentUserPageRouter);
 //获取location_na
 app.use('/locations', locationsRouter);
 
