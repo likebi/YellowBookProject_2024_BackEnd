@@ -3,7 +3,7 @@ const DB = require('../db/dbs');
 module.exports = {
     async getItemById(id) {
         try {
-            const rows = await DB.query2("SELECT post_id, uid AS user_id, image_url, title, user_image, username, location, created_at, content FROM post WHERE post_id = ?", [id]);
+            const rows = await DB.query2("SELECT post_id, uid AS user_id, image_url, title, liked_count, user_image, username, location, created_at, content FROM post WHERE post_id = ?", [id]);
 
             // 输出查询结果到控制台
             console.log('Database rows:', rows);
