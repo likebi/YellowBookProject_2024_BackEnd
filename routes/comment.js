@@ -80,6 +80,32 @@ router.post('/comments', async (req, res, next) => {
     }
 });
 
+// 点赞
+router.post('/like/:id', async (req, res, next) => {
+    const commentId = req.params.id;
+    const isLiked = req.body.isLiked;
+    console.log('isLiked:', isLiked);
+
+    try {
+        // 调用 addlike 方法来处理点赞或取消点赞
+        await comments.addlike(commentId, isLiked);
+
+        res.send({
+            code: 200,
+            msg: '操作成功',
+            data: {
+                // 可返回更新后的点赞数或其他信息
+            }
+        });
+    } catch (error) {
+        console.error('Error:', error);
+        res.status(500).send({
+            code: 500,
+            msg: '服务器内部错误'
+        });
+    }
+});
+
 
 
 module.exports = router;

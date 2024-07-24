@@ -35,7 +35,7 @@ module.exports = {
         console.log('Fetching comments for post ID:', id); // 新增调试信息
         try {
             const query = `
-            SELECT comment, userName, userImage, created_at, location, liked_count, isSelected
+            SELECT comment_id, comment, userName, userImage, created_at, location, liked_count, isLiked
             FROM comment
             WHERE post_id = ?
             ORDER BY liked_count DESC, created_at DESC
@@ -49,14 +49,15 @@ module.exports = {
             if (rows.length > 0) {
                 // 处理并返回所有评论
                 const comments = rows.map(item => ({
+                    comment_id: item.comment_id,
                     comment: item.comment,
                     userName: item.userName,
                     userImage: item.userImage,
                     day: item.created_at,
                     place: item.location,
-                    loveImage: "../../static/love.png",
-                    isLiked: false,
-                    likes: item.likes
+                    loveImage: item.isLiked ? "../../static/love2.png" : "../../static/love.png",
+                    isLiked: item.isLiked,
+                    liked_count: item.liked_count
                 }));
 
                 // 输出处理后的结果到控制台
@@ -71,7 +72,27 @@ module.exports = {
             console.error('Error in getComment method:', error);
             throw new Error('SQL ERROR');
         }
+    },
+
+    async addlike(commentId, isLiked) {
+        try {
+            console.log('Updating like for comment with ID:', commentId);
+            const increment = isLiked ? 1 : -1;
+            await DB.query2('UPDATE comment SET liked_count = COALESCE(liked_count, 0) + ?, isLiked = ? WHERE comment_id = ?', [increment, isLiked, commentId]);
+
+            // 获取最新的点赞数
+            const result = await DB.query2('SELECT liked_count FROM comment WHERE comment_id = ?', [commentId]);
+            if (result.length > 0) {
+                return { likeCount: result[0].liked_count };
+            } else {
+                throw new Error('Comment not found');
+            }
+        } catch (error) {
+            console.error('Error in addlike method:', error);
+            throw new Error('SQL ERROR');
+        }
     }
 
 
 };
+

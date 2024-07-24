@@ -2,11 +2,10 @@
 const DB = require('../db/dbs');
 
 module.exports = {
-    async getItems() {
+    async getItems(Uid) {
         try {
             // 查询数据库
-            const rows = await DB.query2("SELECT post_id, image_url, title, user_image, username FROM post WHERE uid='5' LIMIT 6");
-
+            const rows = await DB.query2("SELECT post_id, image_url, title, user_image, username FROM post WHERE uid=? LIMIT 6", [Uid]);
             // 处理查询结果
             return rows.map(item => ({
                 id: item.post_id,

@@ -5,7 +5,7 @@ const jwtConfig = require('../config/index').jwt;
 const Notes = require('../model/notes');
 
 // "我的” 页面 笔记
-router.get('/notes', async (req, res) => {
+router.get('/notes/:id', async (req, res) => {
     const token = req.headers.authorization;
 
     if (!token) {
@@ -22,7 +22,9 @@ router.get('/notes', async (req, res) => {
 
         try {
             // 从数据库获取数据
-            const items = await Notes.getItems();
+            const Uid = req.params.id;
+            console.log('Received Uid:', Uid); // 调试输出
+            const items = await Notes.getItems(Uid);
 
             res.send({
                 code: 200,
