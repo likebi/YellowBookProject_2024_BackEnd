@@ -4,9 +4,11 @@ const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 const contentPages = require('../model/contentPage');
 
-// 内容页面
-router.get(`/contentPage/:id`, async (req, res) => {
+router.post(`/contentPage/:id`, async (req, res) => {
     const id = req.params.id;
+    const userId = req.body.userId; // 从请求体中获取 userId
+    console.log('id:', id);
+    console.log('userId:', userId);
     const authHeader = req.headers['authorization'];
     if (!authHeader) {
         return res.status(401).send({
@@ -20,7 +22,7 @@ router.get(`/contentPage/:id`, async (req, res) => {
         jwt.verify(token, jwtConfig.jwtSecretKey);
 
         // 从数据库获取数据
-        const contentData = await contentPages.getItemById(id);
+        const contentData = await contentPages.getItemById(id, userId);
 
         if (!contentData) {
             return res.status(404).send({
@@ -43,6 +45,7 @@ router.get(`/contentPage/:id`, async (req, res) => {
     }
 });
 
+
 router.post('/contentpage/like/:postId', async (req, res) => {
     const authHeader = req.headers['authorization'];
     if (!authHeader) {
@@ -54,13 +57,13 @@ router.post('/contentpage/like/:postId', async (req, res) => {
 
     const token = authHeader.split(' ')[1];
     const postId = req.params.postId;
-    const { isLiked } = req.body;
+    const { isLiked, userId } = req.body;
 
     try {
         jwt.verify(token, jwtConfig.jwtSecretKey);
 
         // 更新点赞状态
-        const result = await contentPages.likePost(postId, isLiked);
+        const result = await contentPages.likePost(userId, postId, isLiked);
 
         res.send({
             code: 200,
@@ -75,7 +78,6 @@ router.post('/contentpage/like/:postId', async (req, res) => {
         });
     }
 });
-
 
 
 module.exports = router;
