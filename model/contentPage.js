@@ -5,7 +5,7 @@ const DB = require('../db/dbs');
 module.exports = {
     async getItemById(id) {
         try {
-            const rows = await DB.query2("SELECT post_id, uid AS ContentUid, isLiked, image_url, title, user_image, username, location, created_at, content FROM post WHERE post_id = ?", [id]);
+            const rows = await DB.query2("SELECT post_id, uid AS content, liked_count ,isLiked, image_url, title, user_image, username, location, created_at, content FROM post WHERE post_id = ?", [id]);
 
             // 输出查询结果到控制台
             console.log('Database rows:', rows);
@@ -23,6 +23,7 @@ module.exports = {
                     text_post: item.content,
                     content_date: item.created_at,
                     position_content: item.location,
+                    liked_count: item.liked_count,
                     loveImage: "../../static/love.png",
                     isLiked: false
                 });
