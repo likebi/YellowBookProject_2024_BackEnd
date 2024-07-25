@@ -1,12 +1,14 @@
 // model/items.js
 const DB = require('../db/dbs');
+const UserInfo = require('../model/userlgn')
 
 module.exports = {
 
-    async getItems(Uid) {
+    async getItems(uid, nickName, userimage) {
         try {
             // 查询数据库
-            const rows = await DB.query2("SELECT post_id, image_url, title, user_image, username, isLiked, COALESCE(liked_count, 0) as liked_count FROM post WHERE uid = ? ORDER BY created_at DESC ", [Uid]);
+            const rows = await DB.query2("SELECT post_id, image_url, title, isLiked, COALESCE(liked_count, 0) as liked_count FROM post WHERE uid = ? ORDER BY created_at DESC ", [uid]);
+
             // 处理查询结果
             return rows.map(item => ({
                 id: item.post_id,

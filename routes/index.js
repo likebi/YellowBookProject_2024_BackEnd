@@ -254,7 +254,9 @@ router.get('/notes', async (req, res) => {
     // 从数据库获取数据
     let userid = await UserLgnModel.find(openid);
     let uid = userid.uid;
-    const items = await Notes.getItems(uid);
+    let nickName = await UserLgnModel.findnickName(openid);
+    const userimage = await UserLgnModel.findUserAvatar(uid);
+    const items = await Notes.getItems(uid, nickName, userimage);
     try {
       res.send({
         code: 200,
@@ -341,7 +343,7 @@ router.get('/suggestion', async (req, res) => {
 });
 
 // 添加或取消关注
-router.post('/follow', authenticateToken, async (req, res) => {
+router.post('/follow', async (req, res) => {
   const user_id = req.query.user;
   const follower_id = req.query.follower;
 
@@ -351,7 +353,7 @@ router.post('/follow', authenticateToken, async (req, res) => {
       code: 400,
       msg: 'You cannot follow yourself'
     });
-  }
+  } 
 
 
   try {
@@ -383,7 +385,7 @@ router.post('/follow', authenticateToken, async (req, res) => {
 });
 
 // 获取关注列表和关注数
-router.get('/following', authenticateToken, async (req, res) => {
+router.get('/following', async (req, res) => {
   const user_id = req.query.user;
 
   try {
@@ -405,7 +407,7 @@ router.get('/following', authenticateToken, async (req, res) => {
 });
 
 // 获取粉丝列表和粉丝数
-router.get('/followers', authenticateToken, async (req, res) => {
+router.get('/followers', async (req, res) => {
   const user_id = req.query.user;
 
   try {
