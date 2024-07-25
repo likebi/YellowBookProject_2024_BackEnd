@@ -11,18 +11,19 @@ function shuffleArray(array) {
 }
 
 module.exports = {
-    async fetchAllItems(userId) {
+    async getItems(page = 1, limit = 8, userId) {
         try {
             const rows = await DB.query2(
                 `SELECT p.post_id, p.image_url, p.title, p.user_image, p.username, COALESCE(p.liked_count, 0) as liked_count,
                         COALESCE(ul.isLiked, 0) as isLiked
                  FROM post p
-                 LEFT JOIN user_like ul ON p.post_id = ul.post_id AND ul.user_id = ?`,
-                [userId]
+                 LEFT JOIN user_like ul ON p.post_id = ul.post_id AND ul.user_id = ?
+                 LIMIT ? OFFSET ?`,
+                [userId, limit, (page - 1) * limit]
             );
             console.log('Rows fetched from database:', rows); // Debug log
 
-            allItems = rows.map(item => ({
+            let items = rows.map(item => ({
                 id: item.post_id,
                 itemImage: item.image_url,
                 intro: item.title,
@@ -32,31 +33,33 @@ module.exports = {
                 loveImage: item.isLiked ? "../../static/love2.png" : "../../static/love.png",
                 liked_count: item.liked_count,
             }));
-            console.log('All items processed:', allItems); // Debug log
+            console.log('Items processed:', items); // Debug log
 
-            // 对所有项进行随机排序
-            shuffleArray(allItems);
+            // 对项进行随机排序
+            shuffleArray(items);
+
+            return items;
         } catch (error) {
-            console.error('Error in fetchAllItems method:', error);
+            console.error('Error in getItems method:', error);
             throw new Error('SQL ERROR');
         }
     },
 
-    async getItems(page = 1, limit = 8, userId) {
-        if (allItems.length === 0) {
-            // 需要传递 Uid 获取数据
-            let Uid = userId;
-            await this.fetchAllItems(Uid); // 初始化时获取所有数据
-        }
+    // async getItems(page = 1, limit = 8, userId) {
+    //     if (allItems.length === 0) {
+    //         // 需要传递 Uid 获取数据
+    //         let Uid = userId;
+    //         await this.fetchAllItems(Uid); // 初始化时获取所有数据
+    //     }
 
-        // 计算分页起始索引和终止索引
-        const startIndex = (page - 1) * limit;
-        const endIndex = startIndex + limit;
+    //     // 计算分页起始索引和终止索引
+    //     const startIndex = (page - 1) * limit;
+    //     const endIndex = startIndex + limit;
 
-        // 获取当前页的数据
-        const itemsToReturn = allItems.slice(startIndex, endIndex);
+    //     // 获取当前页的数据
+    //     const itemsToReturn = allItems.slice(startIndex, endIndex);
 
-        console.log(`Returning items for page ${page}, limit ${limit}:`, itemsToReturn.length); // Debug log
-        return itemsToReturn;
-    }
+    //     console.log(`Returning items for page ${page}, limit ${limit}:`, itemsToReturn.length); // Debug log
+    //     return itemsToReturn;
+    // }
 };
