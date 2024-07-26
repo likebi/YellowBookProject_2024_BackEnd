@@ -30,7 +30,7 @@ module.exports = {
                 // // 输出处理后的结果到控制台
                 // console.log('Processed item:', {
                 //     id: item.post_id,
-                //     ContentUid: item.ContentUid,
+                //     ContentUid: item.contentUid, // 使用 contentUid
                 //     image_url: item.image_url,
                 //     userImage: item.user_image,
                 //     userName: item.username,
@@ -40,7 +40,7 @@ module.exports = {
                 //     position_content: item.location,
                 //     liked_count: item.liked_count,
                 //     loveImage: "../../static/love.png",
-                //     isLiked: false
+                //     isLiked: isLiked
                 // });
 
                 return {
