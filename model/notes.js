@@ -26,7 +26,7 @@ module.exports = {
         try {
             // 按时间排序获取用户点赞的帖子 ID
             const likedPosts = await DB.query2(
-                'SELECT post_id FROM user_like WHERE user_id = ? AND isLiked = 1 ORDER BY time DESC',
+                'SELECT post_id FROM user_like WHERE user_id = ? AND isLiked = 1 ORDER BY updated_at DESC',
                 [Uid]
             );
 
@@ -61,5 +61,53 @@ module.exports = {
             console.error('Error in getItemslike:', error);
             throw error;
         }
+    },
+
+    async deletePost(postId) {
+        try {
+            // 执行删除操作
+            const result = await DB.query2("DELETE FROM post WHERE post_id = ?", [postId]);
+
+            // 检查删除结果
+            if (result.affectedRows > 0) {
+                return { success: true, message: '删除成功' };
+            } else {
+                return { success: false, message: '未找到对应的笔记' };
+            }
+        } catch (error) {
+            console.error('Error in deletePost method:', error);
+            throw new Error('SQL ERROR');
+        }
+    },
+
+    async countLikes(uid) {
+        console.log('countLikes called with uid:', uid);
+
+        try {
+            // 执行查询操作以获取所有相关帖子的点赞数量
+            const rows = await DB.query2('SELECT liked_count FROM post WHERE uid = ?', [uid]);
+
+            // 检查查询结果
+            console.log('Query result:', rows);
+
+            // 确保 rows 是一个数组类型，并从中提取每一项
+            if (Array.isArray(rows)) {
+                // 计算总的点赞数量
+                const totalLikes = rows.reduce((sum, row) => sum + (parseInt(row.liked_count) || 0), 0);
+
+                console.log('Total like count:', totalLikes);
+
+                return { success: true, likeCount: totalLikes };
+            } else {
+                console.error('Query did not return an array of results.');
+                return { success: false, likeCount: 0 };
+            }
+        } catch (error) {
+            console.error('Error in countLikes method:', error);
+            throw new Error('SQL ERROR');
+        }
     }
+
+
+
 };
