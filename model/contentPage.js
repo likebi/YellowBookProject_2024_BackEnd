@@ -7,7 +7,7 @@ module.exports = {
         try {
             console.log(id);
             const rows = await DB.query2(
-                "SELECT post_id, uid AS content, liked_count, image_url, image_url2, image_url3 ,image_url4 ,title, user_image, username, location, created_at, content FROM post WHERE post_id = ?",
+                "SELECT post_id, uid AS contentUid, liked_count, image_url, image_url2, image_url3 ,image_url4 ,title, user_image, username, location, created_at, content FROM post WHERE post_id = ?",
                 [id]
             );
 
@@ -24,7 +24,7 @@ module.exports = {
                 // // 输出处理后的结果到控制台
                 // console.log('Processed item:', {
                 //     id: item.post_id,
-                //     ContentUid: item.ContentUid,
+                //     ContentUid: item.contentUid, // 使用 contentUid
                 //     image_url: item.image_url,
                 //     userImage: item.user_image,
                 //     userName: item.username,
@@ -34,12 +34,12 @@ module.exports = {
                 //     position_content: item.location,
                 //     liked_count: item.liked_count,
                 //     loveImage: "../../static/love.png",
-                //     isLiked: false
+                //     isLiked: isLiked
                 // });
 
                 return {
                     id: item.post_id,
-                    ContentUid: item.ContentUid,
+                    ContentUid: item.contentUid, // 使用 contentUid
                     userImage: item.user_image,
                     image_url: item.image_url,
                     image_url2: item.image_url2,
