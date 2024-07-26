@@ -21,6 +21,22 @@ module.exports = {
 
             if (rows.length > 0) {
                 const item = rows[0];
+                // // 输出处理后的结果到控制台
+                // console.log('Processed item:', {
+                //     id: item.post_id,
+                //     ContentUid: item.ContentUid,
+                //     image_url: item.image_url,
+                //     userImage: item.user_image,
+                //     userName: item.username,
+                //     title_post: item.title,
+                //     text_post: item.content,
+                //     content_date: item.created_at,
+                //     position_content: item.location,
+                //     liked_count: item.liked_count,
+                //     loveImage: "../../static/love.png",
+                //     isLiked: false
+                // });
+
                 return {
                     id: item.post_id,
                     ContentUid: item.ContentUid,
@@ -50,14 +66,15 @@ module.exports = {
 
     async getContentUserInfo(uid) {
         try {
-            const userinfo = await DB.query2("SELECT userAvatar, nickName FROM userinfo WHERE uid = ?", [uid]);
+            const userinfo = await DB.query2("SELECT userAvatar, nickName, intro_user FROM userinfo WHERE uid = ?", [uid]);
             console.log('该帖子用户查询结果', userinfo)
 
             if (userinfo.length > 0) {
                 const item = userinfo[0];
                 return {
                     userAvatar: item.userAvatar,
-                    nickName: item.nickName
+                    nickName: item.nickName,
+                    intro_user: item.intro_user
                 }
             } else {
                 console.log('No data found with the given id.');
