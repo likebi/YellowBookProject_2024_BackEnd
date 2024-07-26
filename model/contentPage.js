@@ -5,7 +5,7 @@ const DB = require('../db/dbs');
 module.exports = {
     async getItemById(id) {
         try {
-            const rows = await DB.query2("SELECT post_id, uid AS content, liked_count ,isLiked, image_url, title, user_image, username, location, created_at, content FROM post WHERE post_id = ?", [id]);
+            const rows = await DB.query2("SELECT post_id, uid AS ContentUid, liked_count ,isLiked, image_url, title, user_image, username, location, created_at, content FROM post WHERE post_id = ?", [id]);
 
             // 输出查询结果到控制台
             console.log('Database rows:', rows);
@@ -15,7 +15,7 @@ module.exports = {
                 // 输出处理后的结果到控制台
                 console.log('Processed item:', {
                     id: item.post_id,
-                    userId: item.user_id, // 添加 userId 字段
+                    ContentUid: item.ContentUid,
                     image_url: item.image_url,
                     userImage: item.user_image,
                     userName: item.username,
@@ -54,14 +54,15 @@ module.exports = {
 
     async getContentUserInfo(uid) {
         try {
-            const userinfo = await DB.query2("SELECT userAvatar, nickName FROM userinfo WHERE uid = ?", [uid]);
+            const userinfo = await DB.query2("SELECT userAvatar, nickName, intro_user FROM userinfo WHERE uid = ?", [uid]);
             console.log('该帖子用户查询结果', userinfo)
 
             if (userinfo.length > 0) {
                 const item = userinfo[0];
                 return {
                     userAvatar: item.userAvatar,
-                    nickName: item.nickName
+                    nickName: item.nickName,
+                    intro_user: item.intro_user
                 }
             } else {
                 console.log('No data found with the given id.');

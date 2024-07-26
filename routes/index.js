@@ -78,6 +78,8 @@ router.post('/getSessionAndUid', async (req, res, next) => {
     let uid;
     let nickName;
     let userImage;
+    let intro_user;
+
     if (response1.length === 0) {
       add_user();
       // After adding the user, re-fetch the user information to get the nickName
@@ -85,12 +87,16 @@ router.post('/getSessionAndUid', async (req, res, next) => {
       uid = userInfo.uid;
       nickName = await UserLgnModel.findnickName(openid);
       userImage = await UserLgnModel.findUserAvatar(uid);
+      intro_user =await UserLgnModel.findIntroUser(uid);
       UserLgnModel.updateUserAvatar(userImage, uid);
+      
 
     } else {
       uid = response1.uid;
       nickName = await UserLgnModel.findnickName(openid);
       userImage = await UserLgnModel.findUserAvatar(uid);
+      intro_user =await UserLgnModel.findIntroUser(uid);
+
       await update_user_sessionkey_lgntime();
     }
 
@@ -104,7 +110,8 @@ router.post('/getSessionAndUid', async (req, res, next) => {
       data: {
         uid: uid, // Ensure uid is a string or number type
         nickName: nickName, // Ensure nickName is not undefined
-        userImage: userImage
+        userImage: userImage,
+        intro_user: intro_user
       }
     });
   });
@@ -124,8 +131,8 @@ function authenticateToken(req, res, next) {
 }
 
 router.post('/saveUserInfo', async (req, res, next) => {
-  const { nickname, Uid, userImage } = req.body;
-  console.log('Received data:', { nickname, Uid, userImage });
+  const { nickname, Uid, userImage, intro_user } = req.body; // 获取 intro_user 数据
+  console.log('Received data:', { nickname, Uid, userImage, intro_user });
 
   try {
     if (nickname) {
@@ -148,19 +155,22 @@ router.post('/saveUserInfo', async (req, res, next) => {
       console.log('UserAvatar result:', res1);
     }
 
+    if (intro_user) {
+      await UserLgnModel.updateIntroUser(Uid, intro_user); // 更新 intro_user
+    }
+
     res.send({
       code: 200,
-      msg: 'Nickname and UserAvatar saved successfully'
+      msg: 'Nickname, UserAvatar and IntroUser saved successfully'
     });
   } catch (error) {
-    console.error('Error saving nickname:', error);
+    console.error('Error saving user info:', error);
     res.send({
       code: 100,
-      msg: 'Failed to save nickname'
+      msg: 'Failed to save user info'
     });
   }
 });
-
 
 //分类页面
 router.get('/itemfilter', async (req, res) => {

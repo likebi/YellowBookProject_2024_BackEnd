@@ -27,12 +27,14 @@ router.post('/getContentUserUid', async (req, res, next) => {
     
     const ContentUserNickName = ContentUserInfo.nickName;
     const ContentUserAvatar = ContentUserInfo.userAvatar;
+    const ContentUserIntro = ContentUserInfo.intro_user;
 
     res.send({
       message: 'User info received',
       userId: ContentUserId,
       nickName: ContentUserNickName,
-      userAvatar: ContentUserAvatar
+      userAvatar: ContentUserAvatar,
+      intro_user:ContentUserIntro
     });
   } catch (err) {
     if (err.name === 'JsonWebTokenError') {
