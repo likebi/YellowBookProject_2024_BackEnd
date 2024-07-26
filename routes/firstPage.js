@@ -7,6 +7,8 @@ const Items = require('../model/items');
 
 router.get('/items', async (req, res) => {
     const authHeader = req.headers['authorization'];
+    const userId = req.query.userId; // 从查询参数中获取 userId
+    console.log('userId:', userId);
     if (!authHeader) {
         return res.status(401).send({
             code: 401,
@@ -20,9 +22,13 @@ router.get('/items', async (req, res) => {
 
         // 获取分页参数
         const page = parseInt(req.query.page, 10) || 1;
+        const limit = parseInt(req.query.limit, 10) || 8; // 获取 limit 参数，默认值为 8
+        console.log('Page parameter:', page); // Debugging
+        console.log('Limit parameter:', limit); // Debugging
 
         // 从数据库获取数据
-        const items = await Items.getItems(page);
+        const items = await Items.getItems(page, limit, userId);
+        console.log('Fetched items:', items); // Debugging
 
         res.send({
             code: 200,
