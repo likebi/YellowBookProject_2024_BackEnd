@@ -15,6 +15,7 @@ const itemfilter = require('../model/itemfilter');
 const locationModel = require('../model/location');
 const suggest = require('../model/suggestion');
 const followModel = require('../model/follow');
+const postModel = require('../model/addpost');
 
 let openid = '';
 let session_key = '';
@@ -130,6 +131,7 @@ router.post('/saveUserInfo', async (req, res, next) => {
   try {
     if (nickname) {
       await UserLgnModel.updateNickname(Uid, nickname);
+      await postModel.updateNickname(Uid,nickname);
     }
 
     if (userImage) {
@@ -146,6 +148,8 @@ router.post('/saveUserInfo', async (req, res, next) => {
       // Update the database with the URL path
       let res1 = await UserLgnModel.updateUserAvatar(fileUrl, Uid);
       console.log('UserAvatar result:', res1);
+      let res2 = await postModel.updateUserAvatar(fileUrl, Uid);
+      console.log('UserAvatar result:', res2);
     }
 
     res.send({

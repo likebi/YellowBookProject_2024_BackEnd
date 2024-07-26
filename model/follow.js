@@ -1,56 +1,87 @@
 const DB = require('../db/dbs');
 
 module.exports = {
-  async checkFollow(user_id, follower_id) {
+  async toggleFollow(uid, contentUid, is_following) {
     try {
-      const [follow] = await DB.query2('SELECT * FROM followers WHERE user_id = ? AND follower_id = ?', [user_id, follower_id]);
-      return follow;
+      let existingFollow = await DB.query2(`SELECT * FROM follow WHERE user_id = ? AND follower_id = ?`, [uid, contentUid]);
+
+      if (existingFollow.length > 0) {
+        await DB.query2(`UPDATE follow SET is_following = ? WHERE user_id = ? AND follower_id = ?`, [
+          is_following,
+          uid,
+          contentUid
+        ]);
+      } else {
+        await DB.query2(`INSERT INTO follow (follower_id, user_id, is_following) VALUES (?, ?, ?)`, [
+          contentUid,
+          uid,
+          is_following
+        ]);
+      }
     } catch (error) {
-      throw new Error('SQL ERROR: ' + error.message);
+      console.error('Error in toggleFollow method:', error);
+      throw new Error('SQL ERROR');
     }
   },
 
-  async addFollow(user_id, follower_id) {
+  async getFollowStatus(uid, contentUid) {
     try {
-      await DB.query2('INSERT INTO followers (user_id, follower_id) VALUES (?, ?)', [user_id, follower_id]);
+      let result = await DB.query2(`SELECT is_following FROM follow WHERE user_id = ? AND follower_id = ?`, [uid, contentUid]);
+      return result.length > 0 ? result[0].is_following : 0;
     } catch (error) {
-      throw new Error('SQL ERROR: ' + error.message);
+      console.error('Error in getFollowStatus method:', error);
+      throw new Error('SQL ERROR');
     }
   },
 
-  async removeFollow(user_id, follower_id) {
+  async getFollowNum(uid) {
     try {
-      await DB.query2('DELETE FROM followers WHERE user_id = ? AND follower_id = ?', [user_id, follower_id]);
+      let result = await DB.query2('SELECT COUNT(*) as follow_num FROM follow WHERE user_id = ? AND is_following = 1', [uid]);
+      return { follow_num: result.length > 0 ? result[0].follow_num : 0 };
     } catch (error) {
-      throw new Error('SQL ERROR: ' + error.message);
+      console.error('Error in getFollowNum method:', error);
+      throw new Error('SQL ERROR');
     }
   },
 
-  async getFollowing(user_id) {
+  async getFansNum(uid) {
     try {
-      const rows = await DB.query2(`
-        SELECT u.uid, u.nickName, u.userAvatar
-        FROM followers f
-        JOIN userinfo u ON f.follower_id = u.uid
-        WHERE f.user_id = ?
-      `, [user_id]);
-      return rows;
+      let result = await DB.query2('SELECT COUNT(*) as fans_num FROM follow WHERE follower_id = ? AND is_following = 1', [uid]);
+      return { fans_num: result.length > 0 ? result[0].fans_num : 0 };
     } catch (error) {
-      throw new Error('SQL ERROR: ' + error.message);
+      console.error('Error in getFansNum method:', error);
+      throw new Error('SQL ERROR');
     }
   },
 
-  async getFollowers(user_id) {
+  async getFollowedList(userId) {
     try {
-      const rows = await DB.query2(`
-        SELECT u.uid, u.nickName, u.userAvatar
-        FROM followers f
-        JOIN userinfo u ON f.user_id = u.uid
-        WHERE f.follower_id = ?
-      `, [user_id]);
-      return rows;
+      let result = await DB.query2(`
+        SELECT u.Uid, u.userAvatar, u.nickName 
+        FROM follow f 
+        JOIN userinfo u ON f.follower_id = u.Uid 
+        WHERE f.user_id = ? AND f.is_following = 1
+      `, [userId]);
+      return result;
     } catch (error) {
-      throw new Error('SQL ERROR: ' + error.message);
+      console.error('Error in getFollowedList method:', error);
+      throw new Error('SQL ERROR');
+    }
+  },
+
+  async getFansList(userId) {
+    try {
+      let result = await DB.query2(`
+        SELECT u.Uid, u.userAvatar, u.nickName
+        FROM follow f
+        JOIN userinfo u ON f.user_id = u.Uid
+        WHERE f.follower_id = ? AND f.is_following = 1
+      `, [userId]);
+      return result;
+    } catch (error) {
+      console.error('Error in getFansList method:', error);
+      throw new Error('SQL ERROR');
     }
   }
 };
+

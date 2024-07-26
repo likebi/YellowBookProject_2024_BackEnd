@@ -1,5 +1,4 @@
 //routes/post
-
 const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
@@ -8,6 +7,7 @@ const UserLgnModel = require('../model/userlgn');
 const addPostModel = require('../model/addpost');
 const fs = require('fs');
 const path = require('path');
+const moment = require('moment');
 
 // 中间件验证 token
 router.use((req, res, next) => {
@@ -31,13 +31,14 @@ router.post('/userpost', async (req, res, next) => {
   let location = req.body.location;
   let tag = req.body.tag;
   let content = req.body.content;
-
+  const now = moment();
+  const formatted_posttime = now.format('YYYY-MM-DD_HH-mm-ss');
   try {
     const uid = await UserLgnModel.find(req.decoded.openid);
     const imageUrls = await Promise.all(images.map(async (base64Data, index) => {
       if (!base64Data) return null;
       const buffer = Buffer.from(base64Data.replace(/^data:image\/\w+;base64,/, ''), 'base64');
-      const fileName = `${uid.uid}_image${index}.png`;
+      const fileName = `${uid.uid}_image${index}_${formatted_posttime}.png`;
       const filePath = path.join(__dirname, '../public/uploadPost', fileName);
       const fileUrl = `http://localhost:3000/uploadPost/${fileName}`;
       fs.writeFileSync(filePath, buffer);
