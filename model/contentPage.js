@@ -7,7 +7,7 @@ module.exports = {
         try {
             console.log(id);
             const rows = await DB.query2(
-                "SELECT post_id, uid AS content, liked_count, image_url, title, user_image, username, location, created_at, content FROM post WHERE post_id = ?",
+                "SELECT post_id, uid AS content, liked_count, image_url, image_url2, image_url3 ,image_url4 ,title, user_image, username, location, created_at, content FROM post WHERE post_id = ?",
                 [id]
             );
 
@@ -26,6 +26,9 @@ module.exports = {
                     ContentUid: item.ContentUid,
                     userImage: item.user_image,
                     image_url: item.image_url,
+                    image_url2: item.image_url2,
+                    image_url3: item.image_url3,
+                    image_url4: item.image_url4,
                     userName: item.username,
                     title_post: item.title,
                     text_post: item.content,
