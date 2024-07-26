@@ -4,8 +4,11 @@ const axios = require('axios');
 const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 const Items = require('../model/items');
+
 router.get('/items', async (req, res) => {
     const authHeader = req.headers['authorization'];
+    const userId = req.query.userId; // 从查询参数中获取 userId
+    console.log('userId:', userId);
     if (!authHeader) {
         return res.status(401).send({
             code: 401,
@@ -24,7 +27,7 @@ router.get('/items', async (req, res) => {
         console.log('Limit parameter:', limit); // Debugging
 
         // 从数据库获取数据
-        const items = await Items.getItems(page, limit);
+        const items = await Items.getItems(page, limit, userId);
         console.log('Fetched items:', items); // Debugging
 
         res.send({
@@ -40,5 +43,4 @@ router.get('/items', async (req, res) => {
         });
     }
 });
-
 module.exports = router;
