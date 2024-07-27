@@ -5,8 +5,8 @@ module.exports = {
     async search(query) {
         try {
             // 构建 SQL 查询语句
-            const sql = 'SELECT * FROM post WHERE username LIKE ? OR title LIKE ? OR content LIKE ? OR tags LIKE ? ';
-            const values = [`%${query}%`, `%${query}%`, `%${query}%`, `%${query}%`];
+            const sql = 'SELECT * FROM post WHERE username LIKE ? OR title LIKE ? OR content LIKE ? OR tags LIKE ? OR location LIKE ?';
+            const values = [`%${query}%`, `%${query}%`, `%${query}%`, `%${query}%`, `%${query}%`];
 
             // 查询数据库
             const rows = await DB.query2(sql, values);
@@ -21,7 +21,8 @@ module.exports = {
                 itemImage: item.image_url,
                 intro: item.title,
                 userImage: item.user_image,
-                text: item.username
+                text: item.username,
+                location: item.location
             }));
 
             // 打印处理后的结果
