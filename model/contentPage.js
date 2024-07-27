@@ -6,6 +6,7 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 const contentPages = require('../model/contentPage');
+const { format } = require('date-fns');
 
 module.exports = {
     async getItemById(id, userId) {
@@ -27,6 +28,7 @@ module.exports = {
             if (rows.length > 0) {
                 const item = rows[0];
                 console.log('pokemon:', item.uid);
+                const likedCount = item.liked_count === null ? 0 : item.liked_count;
                 // // 输出处理后的结果到控制台
                 // console.log('Processed item:', {
                 //     id: item.post_id,
@@ -55,7 +57,7 @@ module.exports = {
                     userName: item.username,
                     title_post: item.title,
                     text_post: item.content,
-                    content_date: item.created_at,
+                    content_date: format(new Date(item.created_at), 'yyyy-MM-dd'),
                     position_content: item.location,
                     liked_count: item.liked_count,
                     loveImage: isLiked ? "../../static/love2.png" : "../../static/love.png",
