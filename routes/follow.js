@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const followModel = require('../model/follow'); 
+const followModel = require('../model/follow');
 const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 
@@ -69,6 +69,9 @@ router.get('/getFollowList/:userId', async (req, res) => {
     console.error('Error in /follow/getFollowList/:userId:', error);
     res.status(500).json({ code: 500, msg: '数据库查询失败' });
   }
+});
+
+
 });
 
 router.get('/getFansList/:userId', async (req, res) => {
