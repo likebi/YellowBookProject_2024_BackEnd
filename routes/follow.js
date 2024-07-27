@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const followModel = require('../model/follow'); 
+const followModel = require('../model/follow');
 const jwt = require('jsonwebtoken');
 const jwtConfig = require('../config/index').jwt;
 
@@ -70,17 +70,19 @@ router.get('/getFollowList/:userId', async (req, res) => {
     res.status(500).json({ code: 500, msg: '数据库查询失败' });
   }
 
-  router.get('/getFansList/:userId', async (req, res) => {
-    const userId = req.params.userId;
-  
-    try {
-      let fansList = await followModel.getFansList(userId);
-      res.status(200).json({ code: 200, data: fansList });
-    } catch (error) {
-      console.error('Error in /follow/getFansList/:userId:', error);
-      res.status(500).json({ code: 500, msg: '数据库查询失败' });
-    }
-  });
+
+});
+
+router.get('/getFansList/:userId', async (req, res) => {
+  const userId = req.params.userId;
+
+  try {
+    let fansList = await followModel.getFansList(userId);
+    res.status(200).json({ code: 200, data: fansList });
+  } catch (error) {
+    console.error('Error in /follow/getFansList/:userId:', error);
+    res.status(500).json({ code: 500, msg: '数据库查询失败' });
+  }
 });
 
 module.exports = router;
