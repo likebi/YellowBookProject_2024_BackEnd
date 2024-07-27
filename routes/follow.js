@@ -69,6 +69,7 @@ router.get('/getFollowList/:userId', async (req, res) => {
     console.error('Error in /follow/getFollowList/:userId:', error);
     res.status(500).json({ code: 500, msg: '数据库查询失败' });
   }
+});
 
 
 });
