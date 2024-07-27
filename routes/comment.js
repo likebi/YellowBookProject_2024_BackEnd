@@ -21,6 +21,7 @@ router.get('/getcomments/:id', async (req, res) => {
         console.log('Token verified successfully'); // 新增调试信息
         console.log('Received request for comments with ID:', req.params.id); // 新增调试信息
         const id = req.params.id;
+        const uid = req.params.Uid;
         const offset = parseInt(req.query.offset) || 0; // 获取 offset 参数
         const limit = parseInt(req.query.limit) || 10; // 获取 limit 参数
 
@@ -56,8 +57,8 @@ router.get('/getcomments/:id', async (req, res) => {
 
 // 评论
 router.post('/comments', async (req, res, next) => {
-    const { postId, userId, comment } = req.body;
-    console.log('Received POST /comments with data:', { postId, userId, comment }); // 打印接收到的数据
+    const { postId, userId, comment, location } = req.body;
+    console.log('Received POST /comments with data:', { postId, userId, comment, location }); // 打印接收到的数据
 
     try {
         // 获取用户信息
@@ -69,6 +70,7 @@ router.post('/comments', async (req, res, next) => {
             postId,
             userId,
             comment,
+            location,
             userImage: user.avatar, // 从 getUserById 返回的数据
             userName: user.userName // 从 getUserById 返回的数据
         });

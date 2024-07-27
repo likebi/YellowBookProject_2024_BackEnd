@@ -13,53 +13,66 @@ function shuffleArray(array) {
 module.exports = {
     async getItems(page = 1, limit = 8, userId) {
         try {
-            const rows = await DB.query2(
-                `SELECT p.post_id, p.image_url, p.title, p.user_image, p.username, COALESCE(p.liked_count, 0) as liked_count,
-                        COALESCE(ul.isLiked, 0) as isLiked
-                 FROM post p
-                 LEFT JOIN user_like ul ON p.post_id = ul.post_id AND ul.user_id = ?
-                 LIMIT ? OFFSET ?`,
+            // 获取帖子数据和点赞状态
+            const postRows = await DB.query2(
+                `SELECT p.post_id, p.image_url, p.title, p.uid AS user_id, COALESCE(p.liked_count, 0) as liked_count,
+                COALESCE(ul.isLiked, 0) as isLiked
+             FROM post p
+             LEFT JOIN user_like ul ON p.post_id = ul.post_id AND ul.user_id = ?
+             LIMIT ? OFFSET ?`,
                 [userId, limit, (page - 1) * limit]
             );
-            console.log('Rows fetched from database:', rows); // Debug log
 
-            let items = rows.map(item => ({
-                id: item.post_id,
-                itemImage: item.image_url,
-                intro: item.title,
-                userImage: item.user_image,
-                text: item.username,
-                isLiked: item.isLiked,
-                loveImage: item.isLiked ? "../../static/love2.png" : "../../static/love.png",
-                liked_count: item.liked_count,
-            }));
-            console.log('Items processed:', items); // Debug log
+            console.log('Rows fetched from database:', postRows); // Debug log
 
-            // 对项进行随机排序
-            shuffleArray(items);
+            if (postRows.length > 0) {
+                // 获取所有的 user_id
+                const userIds = postRows.map(item => item.user_id);
 
-            return items;
+                // 查询 userinfo 表获取 nickName 和 userAvatar
+                const queryUsers = `
+            SELECT uid, nickName, userAvatar
+            FROM userinfo
+            WHERE uid IN (${userIds.map(() => '?').join(',')})
+        `;
+                const userRows = await DB.query2(queryUsers, userIds);
+
+                // 创建 user_id 到 userinfo 的映射
+                const userMap = {};
+                userRows.forEach(user => {
+                    userMap[user.uid] = {
+                        nickName: user.nickName,
+                        userAvatar: user.userAvatar
+                    };
+                });
+
+                // 处理帖子数据
+                let items = postRows.map(item => ({
+                    id: item.post_id,
+                    itemImage: item.image_url,
+                    intro: item.title,
+                    userImage: userMap[item.user_id] ? userMap[item.user_id].userAvatar : '',
+                    text: userMap[item.user_id] ? userMap[item.user_id].nickName : '',
+                    isLiked: item.isLiked,
+                    loveImage: item.isLiked ? "../../static/love2.png" : "../../static/love.png",
+                    liked_count: item.liked_count,
+                }));
+
+                console.log('Items processed:', items); // Debug log
+
+                // 对项进行随机排序
+                shuffleArray(items);
+
+                return items;
+            } else {
+                console.log('No items found for the given page and limit.');
+                return [];
+            }
         } catch (error) {
             console.error('Error in getItems method:', error);
             throw new Error('SQL ERROR');
         }
-    },
+    }
 
-    // async getItems(page = 1, limit = 8, userId) {
-    //     if (allItems.length === 0) {
-    //         // 需要传递 Uid 获取数据
-    //         let Uid = userId;
-    //         await this.fetchAllItems(Uid); // 初始化时获取所有数据
-    //     }
 
-    //     // 计算分页起始索引和终止索引
-    //     const startIndex = (page - 1) * limit;
-    //     const endIndex = startIndex + limit;
-
-    //     // 获取当前页的数据
-    //     const itemsToReturn = allItems.slice(startIndex, endIndex);
-
-    //     console.log(`Returning items for page ${page}, limit ${limit}:`, itemsToReturn.length); // Debug log
-    //     return itemsToReturn;
-    // }
 };
