@@ -4,9 +4,9 @@ const DB = require('../db/dbs');
 module.exports = {
     async search(query) {
         try {
-            // 执行 SQL 查询，注意使用占位符 ?
-            const sql = 'SELECT * FROM post WHERE title LIKE ? OR content LIKE ? OR tags LIKE ?';
-            const values = [`%${query}%`, `%${query}%`, `%${query}%`];
+            // 构建 SQL 查询语句
+            const sql = 'SELECT * FROM post WHERE username LIKE ? OR title LIKE ? OR content LIKE ? OR tags LIKE ? ';
+            const values = [`%${query}%`, `%${query}%`, `%${query}%`, `%${query}%`];
 
             // 查询数据库
             const rows = await DB.query2(sql, values);
@@ -16,6 +16,7 @@ module.exports = {
 
             // 处理查询结果
             const result = rows.map(item => ({
+                username: item.username,
                 id: item.post_id,
                 itemImage: item.image_url,
                 intro: item.title,

@@ -15,6 +15,7 @@ const itemfilter = require('../model/itemfilter');
 const locationModel = require('../model/location');
 const suggest = require('../model/suggestion');
 const followModel = require('../model/follow');
+const postModel = require('../model/addpost');
 
 let openid = '';
 let session_key = '';
@@ -137,6 +138,7 @@ router.post('/saveUserInfo', async (req, res, next) => {
   try {
     if (nickname) {
       await UserLgnModel.updateNickname(Uid, nickname);
+      await postModel.updateNickname(Uid,nickname);
     }
 
     if (userImage) {
@@ -153,6 +155,8 @@ router.post('/saveUserInfo', async (req, res, next) => {
       // Update the database with the URL path
       let res1 = await UserLgnModel.updateUserAvatar(fileUrl, Uid);
       console.log('UserAvatar result:', res1);
+      let res2 = await postModel.updateUserAvatar(fileUrl, Uid);
+      console.log('UserAvatar result:', res2);
     }
 
     if (intro_user) {
@@ -171,6 +175,36 @@ router.post('/saveUserInfo', async (req, res, next) => {
     });
   }
 });
+
+
+router.post('/saveUserBio', async (req, res, next) => {
+  const { nickname, Uid, userImage, intro_user } = req.body; 
+  console.log('Received data:', { nickname, Uid, userImage, intro_user });
+
+  if (!Uid || !intro_user) {
+    return res.status(400).send({
+      code: 400,
+      msg: 'Invalid request: Uid and intro_user are required.'
+    });
+  }
+
+  try {
+    // 假设 UserLgnModel 是你用来操作数据库的模型
+    await UserLgnModel.updateIntroUser(Uid, intro_user); 
+
+    res.send({
+      code: 200,
+      msg: 'IntroUser saved successfully'
+    });
+  } catch (error) {
+    console.error('Error saving user info:', error);
+    res.status(500).send({
+      code: 100,
+      msg: 'Failed to save user info'
+    });
+  }
+});
+
 
 //分类页面
 router.get('/itemfilter', async (req, res) => {

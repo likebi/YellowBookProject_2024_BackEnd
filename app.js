@@ -7,18 +7,16 @@ var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var postRouter = require('./routes/post');
 var locationsRouter = require('./routes/location');
-var notesRouter = require("./routes/notes")
-var firstPages = require("./routes/firstPage")
-var comments = require("./routes/comment")
-var contentPages = require("./routes/contentPage")
-
-
-
-const expressJWT = require('express-jwt')
+var notesRouter = require("./routes/notes");
+var firstPages = require("./routes/firstPage");
+var comments = require("./routes/comment");
+var contentPages = require("./routes/contentPage");
+var ContentUserPageRouter = require('./routes/ContentUserPage');
+var followRouter = require('./routes/follow');
+const expressJWT = require('express-jwt');
 const jwtConfig = require('./config/index').jwt;
 const axios = require('axios');
 const searchRouter = require('./routes/search');
-var ContentUserPageRouter = require('./routes/ContentUserPage')
 
 var app = express();
 
@@ -48,10 +46,9 @@ app.use('/comment', comments);
 app.use('/firstPages', firstPages);
 app.use('/contentPage', contentPages);
 app.use('/ContentUserPage', ContentUserPageRouter);
+app.use('/follow', followRouter);
 
-
-
-//搜索页面
+// 搜索页面
 app.use('/api', searchRouter);
 app.use('/locations', locationsRouter);
 
