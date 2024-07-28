@@ -72,7 +72,6 @@ router.get('/getFollowList/:userId', async (req, res) => {
 });
 
 
-});
 
 router.get('/getFansList/:userId', async (req, res) => {
   const userId = req.params.userId;
