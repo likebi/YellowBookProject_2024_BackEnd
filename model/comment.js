@@ -6,7 +6,7 @@ module.exports = {
     async find(userId) {
         try {
             console.log('Fetching user with userId:', userId);
-            let result = await DB.query2('SELECT avatar, userName FROM user WHERE user_id = ?', [userId]);
+            let result = await DB.query2('SELECT userAvatar, nickName FROM userinfo WHERE uid = ?', [userId]);
             console.log('Query result:', result);
             return result.length > 0 ? result[0] : [];
         } catch (error) {
